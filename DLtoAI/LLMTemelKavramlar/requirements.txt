@@ -1,0 +1,9 @@
+openai
+python-dotenv
+numpy
+pandas
+pydantic
+tiktoken
+sentence-transformers
+httpx
+ipykernel

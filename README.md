@@ -8,6 +8,7 @@ Veysel Murat Görken'in eğitim, atölye ve konferans materyalleri. İki ana pro
 |---|---|
 | [`DLtoAI/CNN`](DLtoAI/CNN) | Convolutional Neural Networks dersi: ders defterleri, 14 bölümlük kurs materyali, YOLO atölyesi, görsel üretim araçları |
 | [`DLtoAI/LLM`](DLtoAI/LLM) | LLM MasterClass: sunum, katılımcı ders notları, attention / prompt / RAG / fine-tune atölyesi |
+| [`DLtoAI/LLMTemelKavramlar`](DLtoAI/LLMTemelKavramlar) | LLM temel kavramlar dersi (MasterClass atölyesinden ayrı): API çağrısı, parametreler, structured output, embedding ve RAG, model seçimi, tool calling, lokal model |
 | [`DLtoAI/SesTespiti`](DLtoAI/SesTespiti) | Ses sınıflandırma demosu (havlama tespiti) ve örnek ses verisi |
 
 ## Quantum Bootcamp

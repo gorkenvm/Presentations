@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Temel Kavramlar · Klasör rehberi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root {
+  --bg: #F6F4EF; --panel: #FFFFFF; --ink: #13203A; --soft: #55607A; --line: #DDD7CA;
+  --accent: #E8792A; --accent-soft: #FDEBDC; --blue: #3D6FD9; --blue-soft: #E1E9FA;
+  --green: #2E9E6A; --green-soft: #E5F4EC; --red: #C8303A; --red-soft: #FBE7E8;
+  --display: 'Rubik', 'Trebuchet MS', Arial, sans-serif; --mono: 'JetBrains Mono', 'Courier New', monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--display); }
+body { padding: 32px clamp(16px, 3vw, 40px) 56px; font-size: 17px; line-height: 1.55; }
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+h1 { font-size: clamp(28px, 3.4vw, 40px); margin: 0; line-height: 1.15; }
+.sub { margin: 8px 0 0; color: var(--soft); max-width: 66ch; }
+h2 { font-size: 21px; margin: 0; display: flex; align-items: center; gap: 10px; }
+.tag { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 4px 8px; }
+.tag.blue { color: var(--blue); background: var(--blue-soft); }
+.tag.green { color: var(--green); background: var(--green-soft); }
+.tag.red { color: var(--red); background: var(--red-soft); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+code { font-family: var(--mono); font-size: .86em; background: #F3F1EC; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
+p { margin: 0; }
+.note { color: var(--soft); font-size: 15px; }
+
+/* klasör ağacı */
+.tree { display: flex; flex-direction: column; gap: 8px; }
+.file { display: grid; grid-template-columns: 34px 230px 1fr; gap: 12px; align-items: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #FFFDF9; }
+.file.sub1 { margin-left: 34px; }
+.file .ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; }
+.file .nm { font-family: var(--mono); font-size: 15px; font-weight: 700; padding-top: 6px; word-break: break-all; }
+.file .ds { font-size: 15px; color: var(--soft); padding-top: 5px; }
+.file .ds b { color: var(--ink); }
+.file.warn { border-color: #EDB5B9; background: #FFF8F8; }
+@media (max-width: 700px) { .file { grid-template-columns: 34px 1fr; } .file .ds { grid-column: 2; padding-top: 0; } .file.sub1 { margin-left: 16px; } }
+
+/* adımlar */
+.steps { counter-reset: s; display: flex; flex-direction: column; gap: 10px; }
+.step { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
+.step::before { counter-increment: s; content: counter(s); width: 44px; height: 44px; border-radius: 12px; background: var(--accent); color: #1E1206; font-family: var(--mono); font-weight: 700; font-size: 20px; display: grid; place-items: center; }
+.step h3 { margin: 4px 0 4px; font-size: 18px; }
+.step p { color: var(--soft); font-size: 15.5px; }
+pre { margin: 6px 0 0; font-family: var(--mono); font-size: 14px; background: var(--ink); color: #E9EEF8; border-radius: 10px; padding: 12px 14px; overflow-x: auto; }
+pre .c { color: #8FA0C2; }
+
+/* ders akışı */
+table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+th { text-align: left; font-size: 13px; color: var(--soft); padding: 8px 10px; border-bottom: 2px solid var(--ink); }
+td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td:first-child { font-family: var(--mono); font-weight: 700; color: var(--accent); white-space: nowrap; }
+td:nth-child(3) { white-space: nowrap; font-family: var(--mono); font-size: 14px; color: var(--soft); }
+.tablewrap { overflow-x: auto; }
+
+.alert { border-radius: 12px; padding: 14px 16px; border-left: 6px solid; font-size: 15.5px; }
+.alert.red { background: var(--red-soft); border-color: var(--red); }
+.alert.blue { background: var(--blue-soft); border-color: var(--blue); }
+.alert ul { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+
+.faq { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 800px) { .faq { grid-template-columns: 1fr; } }
+.q { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: #FFFDF9; }
+.q h3 { margin: 0 0 6px; font-size: 16px; }
+.q p { font-size: 15px; color: var(--soft); }
+
+@media print {
+  body { background: #fff; padding: 0; font-size: 14px; }
+  .panel { break-inside: avoid; border-color: #ccc; }
+  pre, .step::before, .file .ic { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>LLM Temel Kavramlar · Klasör rehberi</h1>
+  <p class="sub">Bu klasörde 2 saatlik atölyenin her şeyi var: derste çalıştırılan notebook, görsel eşlikçi sayfa ve örnek veriler. Aşağıda hangi dosyanın ne işe yaradığı, dersten önce ne yapılacağı ve ders sırasında hangi dosyanın açılacağı var.</p>
+</header>
+
+<section class="panel">
+  <h2><span class="tag">1</span> Klasörde ne var?</h2>
+  <div class="tree">
+    <div class="file"><span class="ic" style="background:#E8792A">IPYNB</span><span class="nm">LLM_Temel_Kavramlar.ipynb</span><span class="ds"><b>Ana dosya.</b> Derste VS Code'da adım adım çalıştırılan notebook: bölüm 0–6 ve ★ opsiyonel bölümler.</span></div>
+    <div class="file"><span class="ic" style="background:#3D6FD9">HTML</span><span class="nm">LLM_Temel_Kavramlar.html</span><span class="ds"><b>Görsel eşlikçi.</b> Tarayıcıda açılır: temperature/top_p simülatörü, bağlam bütçesi, embedding haritası, chunk görselleştirici, RAG ve model seçimi.</span></div>
+    <div class="file"><span class="ic" style="background:#E8792A">PY</span><span class="nm">helpers.py</span><span class="ds">Notebook'un renkli çıktıları için: başlıklar, mesaj rolleri, uyarılar ve <code>fark()</code> (fonksiyonun yeni satırlarını yeşil gösterir). LLM konusu değil, derste açmaya gerek yok.</span></div>
+    <div class="file"><span class="ic" style="background:#55607A">DIR</span><span class="nm">data/</span><span class="ds">Notebook'un okuduğu örnek veriler. Hepsi <b>kurgusal</b>.</span></div>
+    <div class="file sub1"><span class="ic" style="background:#2E9E6A">MD</span><span class="nm">faq.md</span><span class="ds">Örnek Akademi FAQ metni (16 bölüm). RAG bölümündeki doküman.</span></div>
+    <div class="file sub1"><span class="ic" style="background:#2E9E6A">CSV</span><span class="nm">test_questions.csv</span><span class="ds">12 soru + beklenen bilgi (question, expected). recall@k ölçümü ve model karşılaştırması için.</span></div>
+    <div class="file sub1"><span class="ic" style="background:#2E9E6A">CSV</span><span class="nm">customer_messages.csv</span><span class="ds">JSON çıktı bölümünde analiz edilen 5 müşteri mesajı.</span></div>
+    <div class="file warn"><span class="ic" style="background:#C8303A">KEY</span><span class="nm">.env</span><span class="ds"><b>API anahtarları burada.</b> Sen oluşturacaksın (adım 2). Paylaşılmaz, ekranda açılmaz.</span></div>
+    <div class="file"><span class="ic" style="background:#9AA3B5">TXT</span><span class="nm">.env.example</span><span class="ds"><code>.env</code> dosyasının boş şablonu.</span></div>
+    <div class="file"><span class="ic" style="background:#9AA3B5">TXT</span><span class="nm">.gitignore</span><span class="ds"><code>.env</code> dosyasının git'e girmesini engeller.</span></div>
+    <div class="file"><span class="ic" style="background:#9AA3B5">TXT</span><span class="nm">requirements.txt</span><span class="ds">Gerekli Python paketleri.</span></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2><span class="tag">2</span> Dersten önce (bir kez)</h2>
+  <div class="steps">
+    <div class="step"><div><h3>Paketleri kur</h3><p>Klasörde bir terminal aç:</p><pre>pip install -r requirements.txt</pre></div></div>
+    <div class="step"><div><h3>.env dosyasını oluştur</h3><p><code>.env.example</code> dosyasını kopyala, adını <code>.env</code> yap ve iki anahtarı <code>=</code> işaretinden sonra yaz.</p><pre><span class="c"># .env</span>
+OPENAI_API_KEY=...
+OPENROUTER_API_KEY=...</pre></div></div>
+    <div class="step"><div><h3>Model adlarını ve fiyatları kontrol et</h3><p><code>▶ 0.2</code> hücresinde hesabında açık olan modeller ve fiyatları yazılı (ana model <code>gpt-4o-mini</code>, embedding <code>text-embedding-3-small</code>). <code>KARSILASTIR</code> listesindeki OpenRouter modelinin adını openrouter.ai/models'tan kontrol et.</p></div></div>
+    <div class="step"><div><h3>Notebook'u baştan sona bir kez çalıştır</h3><p>Hangi modelin hangi ayarı desteklemediğini önceden görmüş olursun (<code>⚠</code> uyarıları). Bölüm 5 bütün modelleri çağırdığı için birkaç dakika sürer.</p></div></div>
+    <div class="step"><div><h3>Opsiyonel: yerel model</h3><p>★ bölümünü göstermek istersen Ollama kurulu olmalı:</p><pre>ollama pull qwen2.5:1.5b</pre></div></div>
+  </div>
+  <div class="alert blue">Notebook'u <b>bu klasörün içinden</b> aç: <code>data/</code> yolu göreli, başka yerden açılırsa dosyalar bulunamaz.</div>
+</section>
+
+<section class="panel">
+  <h2><span class="tag blue">3</span> Ders sırasında hangi dosya?</h2>
+  <div class="tablewrap">
+    <table>
+      <tr><th>Bölüm</th><th>Ne gösteriyoruz</th><th>Süre</th><th>Ekranda</th></tr>
+      <tr><td>0</td><td>Hazırlık, istemciler (anahtar ekranda görünmez)</td><td>5 dk</td><td>Notebook</td></tr>
+      <tr><td>1</td><td>İlk çağrı, OpenAI ve OpenRouter, system rolü, "model hatırlamaz", token ve maliyet</td><td>15 dk</td><td>HTML §1 → Notebook</td></tr>
+      <tr><td>2</td><td>logprobs, temperature, top_p, max_tokens, bağlam penceresi</td><td>20 dk</td><td>HTML simülatör + bütçe → Notebook</td></tr>
+      <tr><td>3</td><td>JSON: sadece prompt → JSON modu → Pydantic şeması</td><td>15 dk</td><td>HTML §3 → Notebook</td></tr>
+      <tr><td>4</td><td>Embedding, kosinüs, chunking, recall@3, mini RAG</td><td>30 dk</td><td>HTML harita + chunk → Notebook</td></tr>
+      <tr><td>5</td><td>Model seçim kriterleri, kendi test seti, LLM-as-judge</td><td>20 dk</td><td>HTML §5 → Notebook</td></tr>
+      <tr><td>6 · ★</td><td>Kapanış tablosu; zaman kalırsa tool calling, yerel model, n8n</td><td>10 dk +</td><td>HTML §6 → Notebook</td></tr>
+    </table>
+  </div>
+  <p class="note">Önerilen düzen: HTML'de kavramı göster, ardından notebook'ta aynı şeyin gerçek çıktısını çalıştır.</p>
+</section>
+
+<section class="panel">
+  <h2><span class="tag red">!</span> Güvenlik</h2>
+  <div class="alert red">
+    <b>.env ekran paylaşımında asla açılmaz.</b>
+    <ul>
+      <li>VS Code'da <code>.env</code> sekmesi açıksa paylaşımdan önce kapat.</li>
+      <li>Anahtarı hücreye yazma, <code>print</code> etme, terminalde <code>echo</code> etme.</li>
+      <li>Klasörü paylaşırken ya da git'e gönderirken <code>.env</code> dahil olmasın (<code>.gitignore</code> bunu sağlar).</li>
+      <li>Anahtar yanlışlıkla görünürse sağlayıcı panelinden hemen iptal edip yenisini oluştur.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="panel">
+  <h2><span class="tag green">?</span> Bir şey ters giderse</h2>
+  <div class="faq">
+    <div class="q"><h3>KeyError: 'OPENAI_API_KEY'</h3><p><code>.env</code> yok, adı yanlış (ör. <code>.env.txt</code>) ya da notebook başka klasörden açıldı.</p></div>
+    <div class="q"><h3>Model bulunamadı (404) ya da ⚠ uyarısı</h3><p>404: model adı yanlış ya da hesabında kapalı; <code>▶ 0.2</code>'de düzelt. ⚠: model o ayarı desteklemiyor, <code>sor()</code> ayarsız devam eder; hata değil.</p></div>
+    <div class="q"><h3>logprobs hata veriyor</h3><p>Her model desteklemez; hücre bunu yakalayıp mesaj yazar. <code>gpt-4o-mini</code> destekler.</p></div>
+    <div class="q"><h3>Şemalı JSON (parse) hata veriyor</h3><p>Seçilen model JSON şemasını desteklemiyor olabilir. OpenAI modeliyle göster; bu da "model seçerken özelliklere bak" mesajına örnek olur.</p></div>
+    <div class="q"><h3>Bölüm 5'te bir model "hata" satırı veriyor</h3><p>O model OpenRouter'da kapalı ya da adı değişmiş. Döngü devam eder; listeden çıkar veya değiştir.</p></div>
+    <div class="q"><h3>Yerel model bağlanamıyor</h3><p>Ollama çalışmıyor ya da model indirilmemiş: <code>ollama list</code> ile kontrol et.</p></div>
+  </div>
+</section>
+
+<p class="note" style="text-align:center">Örnek Akademi ve tüm veri dosyaları kurgusaldır.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Temel Kavramlar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root {
+  --bg: #F6F4EF; --panel: #FFFFFF; --ink: #13203A; --soft: #55607A; --line: #DDD7CA;
+  --accent: #E8792A; --accent-soft: #FDEBDC; --blue: #3D6FD9; --blue-soft: #E1E9FA;
+  --green: #2E9E6A; --green-soft: #E5F4EC; --red: #C8303A; --red-soft: #FBE7E8;
+  --purple: #9B6BD6; --purple-soft: #F0E8FA; --teal: #1C8C9E;
+  --display: 'Rubik', 'Trebuchet MS', Arial, sans-serif; --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--display); }
+body { padding: 28px clamp(14px, 3vw, 40px) 56px; font-size: 17px; }
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+h1 { font-size: clamp(26px, 3.4vw, 40px); margin: 0; text-wrap: balance; }
+.sub { margin: 6px 0 0; color: var(--soft); font-size: 16px; max-width: 74ch; line-height: 1.5; }
+h2 { font-size: 22px; margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+h3 { margin: 0; font-size: 17px; }
+.tag { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 4px 8px; letter-spacing: .5px; }
+.tag.blue { color: var(--blue); background: var(--blue-soft); }
+.tag.green { color: var(--green); background: var(--green-soft); }
+.tag.purple { color: var(--purple); background: var(--purple-soft); }
+.weekchip { font-family: var(--mono); font-size: 13px; font-weight: 700; background: var(--ink); color: #E9EEF8; border-radius: 999px; padding: 8px 14px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.note { font-size: 15px; color: var(--soft); margin: 0; line-height: 1.55; }
+.note b { color: var(--ink); }
+code, .m { font-family: var(--mono); font-size: .86em; background: #F3F1EC; padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
+button { font-family: var(--display); font-size: 15px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 9px; padding: 8px 13px; cursor: pointer; }
+button:hover { border-color: var(--ink); }
+button.on, button.primary { background: var(--accent); border-color: var(--accent); color: #1E1206; font-weight: 600; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.grid2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width: 1000px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+.card { border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; background: #FFFDF9; min-width: 0; }
+.card p, .card li { margin: 0; font-size: 15px; color: var(--soft); line-height: 1.55; }
+.card ul, .card ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 5px; }
+.card b { color: var(--ink); }
+.card.info { background: var(--blue-soft); border-color: #B7C9F1; }
+.card.warn { background: var(--accent-soft); border-color: #F3C39A; }
+.card.purple { background: var(--purple-soft); border-color: #D2BDEE; }
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--mono); font-size: 14px; background: var(--ink); color: #E9EEF8; border-radius: 12px; padding: 14px 16px; }
+.flow .a { color: var(--accent); font-weight: 700; }
+table.t { border-collapse: collapse; width: 100%; font-size: 15px; background: #fff; }
+table.t th { text-align: left; font-size: 12.5px; color: var(--soft); padding: 8px 10px; border-bottom: 2px solid var(--ink); white-space: nowrap; }
+table.t td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.45; }
+table.t td:first-child { font-weight: 600; }
+table.t td.num { font-family: var(--mono); font-size: 14px; text-align: right; white-space: nowrap; }
+table.t tr.best td { background: var(--green-soft); }
+table.t tr.dead td { color: #A39C8F; text-decoration: line-through; }
+.tablewrap { overflow-x: auto; }
+label.sl { display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; color: var(--soft); min-width: 190px; flex: 1; }
+label.sl b { font-family: var(--mono); color: var(--ink); font-size: 17px; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+select { font-family: var(--display); font-size: 14.5px; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: #fff; color: var(--ink); max-width: 100%; }
+
+/* hücre rehberi */
+.cells { display: flex; flex-direction: column; gap: 8px; }
+.cl { display: grid; grid-template-columns: 54px 1fr; gap: 14px; align-items: start; padding: 11px 14px; border: 1px solid var(--line); border-radius: 11px; background: #FFFDF9; }
+.cl .n { font-family: var(--mono); font-weight: 700; font-size: 13.5px; color: #E9EEF8; background: var(--ink); border-radius: 7px; padding: 5px 0; text-align: center; }
+.cl h4 { margin: 2px 0 3px; font-size: 16px; }
+.cl p { margin: 0; font-size: 14.5px; color: var(--soft); line-height: 1.55; }
+.cl p b { color: var(--ink); }
+.cl .watch { color: var(--accent); font-weight: 600; }
+.cl.err .n { background: var(--red); }
+
+/* akış */
+.agenda { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+@media (max-width: 1000px) { .agenda { grid-template-columns: repeat(2, 1fr); } }
+.ag { border: 1px solid var(--line); border-radius: 12px; padding: 11px; background: #FFFDF9; display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; }
+.ag:hover { border-color: var(--ink); }
+.ag .n { font-family: var(--mono); font-weight: 700; color: var(--accent); font-size: 14px; }
+.ag .d { font-size: 12.5px; color: var(--soft); font-family: var(--mono); }
+.ag .x { font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+
+/* svg diyagramlar */
+svg.dia { width: 100%; height: auto; display: block; background: #FFFDF9; border: 1px solid var(--line); border-radius: 14px; }
+svg.dia text { font-family: var(--display); fill: var(--ink); }
+svg.dia .mono { font-family: var(--mono); }
+svg.dia .lane { transition: opacity .25s; }
+svg.dia.focus .lane { opacity: .18; }
+svg.dia.focus .lane.on { opacity: 1; }
+.lanebtns button.on[data-lane="openai"] { background: var(--green); border-color: var(--green); color: #fff; }
+.lanebtns button.on[data-lane="router"] { background: var(--purple); border-color: var(--purple); color: #fff; }
+.lanebtns button.on[data-lane="local"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 14.5px; }
+.kv dt { font-family: var(--mono); font-size: 13px; color: var(--soft); padding-top: 2px; }
+.kv dd { margin: 0; color: var(--ink); line-height: 1.45; }
+
+/* mesaj listesi */
+.reqs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 800px) { .reqs { grid-template-columns: 1fr; } }
+.req { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #fff; display: flex; flex-direction: column; gap: 6px; }
+.req .t { font-size: 13px; font-weight: 700; color: var(--soft); text-transform: uppercase; letter-spacing: .5px; }
+.msg { border-radius: 8px; padding: 7px 10px; font-size: 14.5px; display: flex; gap: 10px; align-items: baseline; }
+.msg i { font-style: normal; font-family: var(--mono); font-size: 12px; font-weight: 700; min-width: 72px; }
+.msg.system { background: var(--purple-soft); } .msg.system i { color: var(--purple); }
+.msg.user { background: var(--blue-soft); } .msg.user i { color: var(--blue); }
+.msg.assistant { background: var(--green-soft); } .msg.assistant i { color: var(--green); }
+.msg.ghost { background: repeating-linear-gradient(45deg, #fff, #fff 6px, #F3F1EC 6px, #F3F1EC 12px); color: #A39C8F; }
+.msg.reply { border: 2px dashed var(--green); background: #fff; }
+
+/* response ağacı */
+.tree { font-family: var(--mono); font-size: 14px; line-height: 1.9; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; overflow-x: auto; white-space: nowrap; }
+.tree .k { color: var(--ink); font-weight: 700; }
+.tree .c { color: #8C97B0; }
+.tree .int { color: var(--green); font-weight: 700; }
+.tree .opt { color: var(--accent); font-weight: 700; }
+
+/* token simülatörü */
+.prompt { font-size: 23px; font-weight: 600; }
+.prompt .blank { display: inline-block; min-width: 130px; border-bottom: 3px solid var(--accent); color: var(--accent); text-align: center; font-family: var(--mono); }
+.bars { display: flex; flex-direction: column; gap: 6px; }
+.bar { display: grid; grid-template-columns: 110px 1fr 60px; gap: 10px; align-items: center; font-size: 15px; }
+.bar .tk { font-family: var(--mono); text-align: right; }
+.bar .tr { background: #F1EEE7; border-radius: 6px; height: 21px; overflow: hidden; }
+.bar .fill { height: 100%; background: var(--accent); border-radius: 6px; transition: width .25s; }
+.bar.out .fill { background: #CFC8BA; }
+.bar.out .tk, .bar.out .pc { color: #A39C8F; text-decoration: line-through; }
+.bar .pc { font-family: var(--mono); font-size: 13.5px; }
+.samples { display: flex; flex-wrap: wrap; gap: 6px; min-height: 32px; }
+.samples span { font-family: var(--mono); font-size: 13.5px; background: var(--blue-soft); color: var(--blue); border-radius: 999px; padding: 5px 10px; }
+
+/* stream */
+.streambox { font-size: 19px; line-height: 1.8; background: var(--ink); color: #E9EEF8; border-radius: 12px; padding: 14px 18px; min-height: 92px; }
+.streambox span { font-weight: 700; animation: pop .25s ease-out; }
+@keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* context bütçesi */
+.budget { display: flex; height: 42px; border-radius: 10px; overflow: hidden; border: 2px solid var(--ink); background: #F7F5F0; position: relative; }
+.budget div { height: 100%; transition: width .25s; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13.5px; color: var(--soft); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.status { font-size: 15.5px; font-weight: 600; padding: 10px 14px; border-radius: 10px; }
+.status.ok { background: var(--green-soft); color: var(--green); }
+.status.bad { background: var(--red-soft); color: var(--red); }
+
+/* embedding */
+#emb { width: 100%; height: auto; background: #FFFDF9; border: 1px solid var(--line); border-radius: 12px; }
+#emb text { font-family: var(--display); font-size: 15px; fill: var(--ink); cursor: pointer; }
+#emb circle { cursor: pointer; }
+.simlist { display: flex; flex-direction: column; gap: 6px; }
+.simlist .bar { grid-template-columns: 170px 1fr 50px; }
+.simlist .tk { font-family: var(--display); font-size: 14px; text-align: left; }
+.formula { font-family: var(--mono); font-size: 17px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; text-align: center; }
+
+/* chunk */
+.chunks { display: flex; flex-direction: column; gap: 6px; max-height: 430px; overflow-y: auto; padding-right: 4px; }
+.chunk { border: 1px solid var(--line); border-left: 6px solid var(--c); border-radius: 8px; padding: 8px 10px; font-size: 14px; line-height: 1.5; background: #fff; }
+.chunk .h { font-family: var(--mono); font-size: 12px; color: var(--soft); display: block; margin-bottom: 2px; }
+.chunk.hit { background: var(--green-soft); }
+.chunk mark { background: #FFE08A; padding: 0 2px; border-radius: 3px; }
+.chunk .ov { background: #EADCF7; border-radius: 3px; }
+.kpi { display: flex; gap: 12px; flex-wrap: wrap; }
+.kpi div { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: #FFFDF9; font-size: 12.5px; color: var(--soft); }
+.kpi b { display: block; font-family: var(--mono); font-size: 19px; color: var(--ink); }
+
+/* adım adım */
+.stepper { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.stepinfo { font-size: 15.5px; background: var(--accent-soft); border-left: 6px solid var(--accent); border-radius: 10px; padding: 11px 14px; line-height: 1.5; min-height: 48px; }
+svg.dia .st { transition: opacity .25s; }
+svg.dia.stepping .st { opacity: .15; }
+svg.dia.stepping .st.on { opacity: 1; }
+svg.dia.stepping .st.done { opacity: .45; }
+
+footer { font-size: 13px; color: var(--soft); text-align: center; line-height: 1.6; }
+a { color: var(--blue); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <h1>LLM Temel Kavramlar · Kavramdan koda</h1>
+    <p class="sub">Teoride gördüğümüz kavramları tek bir örnek üzerinden koda döküyoruz: <b>Örnek Akademi için bir FAQ asistanı</b>. <b>Kod notebook'ta, açıklamalar burada.</b> <span class="m">1.2</span> gibi koyu etiketler notebook'taki hücrenin ilk satırıyla (<span class="m"># ▶ 1.2</span>) aynıdır.</p>
+  </div>
+  <span class="weekchip">DL → AI Agents · LLM temel kavramlar</span>
+</header>
+
+<!-- AKIŞ -->
+<section class="panel">
+  <h2><span class="tag">AKIŞ</span></h2>
+  <div class="agenda">
+    <a class="ag" href="#s0"><span class="n">0</span><span class="x">Hazırlık</span></a>
+    <a class="ag" href="#s1"><span class="n">1</span><span class="x">İlk API çağrısı · response'un içi · stream</span></a>
+    <a class="ag" href="#s2"><span class="n">2</span><span class="x">temperature · top_p · seed · reasoning</span></a>
+    <a class="ag" href="#s3"><span class="n">3</span><span class="x">Structured output (JSON)</span></a>
+    <a class="ag" href="#s4"><span class="n">4</span><span class="x">Embedding · chunking · retrieval · RAG</span></a>
+    <a class="ag" href="#s5"><span class="n">5</span><span class="x">Model seçimi ve ölçme</span></a>
+    <a class="ag" href="#sx"><span class="n">★ · 6</span><span class="x">Tool calling · lokal model · kapanış</span></a>
+  </div>
+</section>
+
+<!-- 0 HAZIRLIK -->
+<section class="panel" id="s0">
+  <h2><span class="tag">0</span> Hazırlık</h2>
+  <div class="cells">
+    <div class="cl"><span class="n">0.1</span><div><h4>Kütüphaneler ve client'lar</h4><p>Anahtarlar <code>.env</code> dosyasından okunur; koda yazılmaz, ekranda açılmaz. İki <b>client</b> kuruyoruz: <code>openai_client</code> doğrudan OpenAI'a, <code>router_client</code> OpenRouter'a gider. İkisi de aynı <code>OpenAI</code> sınıfı, sadece <code>base_url</code> farklı. <code>helpers.py</code> sadece renkli çıktı için (başlıklar, roller, uyarılar, <code>diff()</code>); LLM konusu değil.</p></div></div>
+    <div class="cl"><span class="n">0.2</span><div><h4>Model ayarları</h4><p>Ana model <code>gpt-4o-mini</code>: temperature, top_p, logprobs, JSON schema ve tool calling'i destekliyor, parametre demoları için doğru seçim. OpenRouter'da ücretsiz <code>nvidia/nemotron-3.5-lightning:free</code>. Embedding için <code>text-embedding-3-small</code>; <code>EMBED_PROVIDER = "local"</code> yapılırsa bilgisayarda çalışan MiniLM. <code>MODELS_TO_COMPARE</code> bölüm 5'te yarışacak modeller, <code>PRICES</code> 1 milyon token başına USD.</p></div></div>
+    <div class="cl"><span class="n">0.3</span><div><h4>ask(): en basit hali</h4><p>Mesajı gönderir, cevabı yazdırır, döndürür. <code>ask()</code>'i atölye boyunca <b>adım adım büyüteceğiz</b>: 1.6'da süre ve token, 2.0'da parametreler, 5.0'da her modelle çalışma. Her büyümede <code>diff(ask)</code> yeni satırları <b style="color:var(--green)">yeşil</b>, değişenleri <b style="color:var(--red)">kırmızı</b> gösterir.</p></div></div>
+  </div>
+  <p class="note"><b>Kernel yeniden başlarsa:</b> Run All → notebook 2.6'da (bilerek hata veren hücre) durur → 2.7'nin menüsünden <b>Execute Cell and Below</b>. Her hücre kendinden öncekilerin çalışmış olmasını bekler.</p>
+</section>
+
+<!-- 1 API -->
+<section class="panel" id="s1">
+  <h2><span class="tag">1</span> İstek nereye gidiyor, cevap nereden geliyor?</h2>
+  <p class="note">Notebook'ta <code>ask()</code> çağırdığımızda bilgisayardan bir HTTPS isteği çıkar, bir sunucuda model çalışır, cevap aynı yoldan geri gelir. Üç client'ın yolu farklı, <b>kodu aynı</b>. Bir yola tıkla.</p>
+  <div class="row lanebtns">
+    <button class="on" data-lane="all">Hepsi</button>
+    <button data-lane="openai">OpenAI</button>
+    <button data-lane="router">OpenRouter</button>
+    <button data-lane="local">Ollama (lokal)</button>
+  </div>
+  <svg class="dia" id="flow" viewBox="0 24 760 356" role="img" aria-label="Notebook'tan OpenAI, OpenRouter ve Ollama'ya giden istek akışı">
+    <defs>
+      <marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#E8792A"/></marker>
+      <marker id="arG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2E9E6A"/></marker>
+    </defs>
+    <rect x="8" y="34" width="372" height="336" rx="16" fill="#FFF8F1" stroke="#F3C39A" stroke-dasharray="6 5"/>
+    <text x="22" y="58" font-size="14" font-weight="700" fill="#B9641F">SENİN BİLGİSAYARIN</text>
+    <rect x="392" y="34" width="360" height="336" rx="16" fill="#F4F7FD" stroke="#B7C9F1" stroke-dasharray="6 5"/>
+    <text x="406" y="58" font-size="14" font-weight="700" fill="#3D6FD9">İNTERNET · BULUT</text>
+
+    <rect x="24" y="76" width="124" height="276" rx="12" fill="#13203A"/>
+    <text x="86" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="#fff" style="fill:#fff">Notebook</text>
+    <text x="86" y="222" text-anchor="middle" font-size="13" style="fill:#AFC0E0">VS Code</text>
+    <text x="86" y="248" text-anchor="middle" font-size="14" class="mono" style="fill:#F7A766">ask()</text>
+
+    <!-- lane 1: openai -->
+    <g class="lane" data-lane="openai">
+      <text x="158" y="104" font-size="13" class="mono" style="fill:#2E9E6A" font-weight="700">openai_client</text>
+      <path id="l1req" d="M148,114 H408" stroke="#E8792A" stroke-width="2.5" marker-end="url(#arR)" fill="none"/>
+      <path id="l1res" d="M408,130 H150" stroke="#2E9E6A" stroke-width="2.5" marker-end="url(#arG)" fill="none"/>
+      <circle r="6" fill="#E8792A"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#l1req"/></animateMotion></circle>
+      <circle r="6" fill="#2E9E6A"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite"><mpath href="#l1res"/></animateMotion></circle>
+      <text x="386" y="152" font-size="11" text-anchor="end" style="fill:#55607A">HTTPS</text>
+      <rect x="410" y="90" width="330" height="64" rx="12" fill="#E5F4EC" stroke="#2E9E6A" stroke-width="2"/>
+      <text x="575" y="117" text-anchor="middle" font-size="16" font-weight="700">api.openai.com</text>
+      <text x="575" y="139" text-anchor="middle" font-size="13" style="fill:#55607A">gpt-4o-mini OpenAI'ın sunucusunda çalışır</text>
+    </g>
+
+    <!-- lane 2: openrouter -->
+    <g class="lane" data-lane="router">
+      <text x="158" y="199" font-size="13" class="mono" style="fill:#9B6BD6" font-weight="700">router_client</text>
+      <path id="l2req" d="M148,209 H588" stroke="#E8792A" stroke-width="2.5" marker-end="url(#arR)" fill="none"/>
+      <path id="l2res" d="M588,225 H150" stroke="#2E9E6A" stroke-width="2.5" marker-end="url(#arG)" fill="none"/>
+      <circle r="6" fill="#E8792A"><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#l2req"/></animateMotion></circle>
+      <circle r="6" fill="#2E9E6A"><animateMotion dur="2.8s" begin="1.4s" repeatCount="indefinite"><mpath href="#l2res"/></animateMotion></circle>
+      <text x="386" y="247" font-size="11" text-anchor="end" style="fill:#55607A">HTTPS</text>
+      <rect x="410" y="185" width="150" height="64" rx="12" fill="#F0E8FA" stroke="#9B6BD6" stroke-width="2"/>
+      <text x="485" y="212" text-anchor="middle" font-size="16" font-weight="700">openrouter.ai</text>
+      <text x="485" y="234" text-anchor="middle" font-size="12.5" style="fill:#55607A">yönlendirir</text>
+      <rect x="590" y="185" width="150" height="64" rx="12" fill="#fff" stroke="#9B6BD6" stroke-width="2"/>
+      <text x="665" y="212" text-anchor="middle" font-size="15" font-weight="700">sağlayıcı</text>
+      <text x="665" y="234" text-anchor="middle" font-size="12.5" style="fill:#55607A">NVIDIA, OpenAI…</text>
+    </g>
+
+    <!-- lane 3: local -->
+    <g class="lane" data-lane="local">
+      <text x="154" y="294" font-size="12" class="mono" style="fill:#3D6FD9" font-weight="700">local_client</text>
+      <path id="l3req" d="M148,304 H243" stroke="#E8792A" stroke-width="2.5" marker-end="url(#arR)" fill="none"/>
+      <path id="l3res" d="M243,320 H150" stroke="#2E9E6A" stroke-width="2.5" marker-end="url(#arG)" fill="none"/>
+      <circle r="6" fill="#E8792A"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#l3req"/></animateMotion></circle>
+      <circle r="6" fill="#2E9E6A"><animateMotion dur="1.4s" begin=".7s" repeatCount="indefinite"><mpath href="#l3res"/></animateMotion></circle>
+      <rect x="245" y="276" width="125" height="72" rx="12" fill="#E1E9FA" stroke="#3D6FD9" stroke-width="2"/>
+      <text x="307" y="302" text-anchor="middle" font-size="15" font-weight="700">Ollama</text>
+      <text x="307" y="321" text-anchor="middle" font-size="11.5" class="mono" style="fill:#55607A">localhost:11434</text>
+      <text x="307" y="338" text-anchor="middle" font-size="12" style="fill:#3D6FD9">qwen3:1.7b</text>
+      <text x="307" y="364" text-anchor="middle" font-size="12" style="fill:#3D6FD9">internete hiç çıkmaz</text>
+    </g>
+  </svg>
+  <div class="legend"><span><i style="background:#E8792A"></i>giden istek (request)</span><span><i style="background:#2E9E6A"></i>gelen cevap (response)</span></div>
+
+  <h3 style="margin-top:8px">Bir kat yukarı: LangChain</h3>
+  <p class="note">Bugün her şeyi SDK ile elle yazıyoruz ki ne olup bittiğini görelim. Önümüzdeki haftalarda <b>LangChain</b> gibi bir framework bu işleri tek arayüzün arkasına alacak: provider değiştirmek <b>tek satır</b>. Bir provider seç.</p>
+  <div class="row lcbtns">
+    <button class="on" data-lc="0">OpenAI</button>
+    <button data-lc="1">Anthropic</button>
+    <button data-lc="2">Google</button>
+    <button data-lc="3">Ollama (lokal)</button>
+  </div>
+  <svg class="dia" id="lc" viewBox="0 0 760 384" role="img" aria-label="LangChain katmanı: tek arayüzden farklı provider'lara"></svg>
+  <div class="tablewrap">
+    <table class="t">
+      <tr><th>Bugün elle yazdığımız</th><th>LangChain'de</th></tr>
+      <tr><td><code>ask()</code> (0.3 → 5.0)</td><td><code>model.invoke(...)</code></td></tr>
+      <tr><td>stream döngüsü (1.9)</td><td><code>model.stream(...)</code></td></tr>
+      <tr><td>Pydantic + <code>parse</code> (3.5)</td><td><code>model.with_structured_output(Analysis)</code></td></tr>
+      <tr><td>TOOLS JSON + 3 adımlı akış (★1)</td><td><code>model.bind_tools([get_weather])</code>, döngüyü agent yapar</td></tr>
+      <tr><td><code>chunk_by_words(chunk_size, overlap)</code> (4.4)</td><td>text splitter (<code>chunk_size</code>, <code>chunk_overlap</code>)</td></tr>
+      <tr><td><code>VectorIndex</code> (4.5)</td><td>vector store (Chroma, FAISS, pgvector…)</td></tr>
+    </table>
+  </div>
+  <p class="note">Framework işi kısaltır ama altında yine bugün gördüğümüz şey çalışır: mesaj listesi, HTTPS isteği, response, token. Altını bilen, hata çıktığında nereye bakacağını bilir.</p>
+  <div class="grid2">
+    <div class="card" id="laneinfo"></div>
+    <div class="card">
+      <h3>Paketin içinde ne var?</h3>
+      <dl class="kv">
+        <dt>istek</dt><dd><b>POST</b> &nbsp;<code>…/v1/chat/completions</code></dd>
+        <dt>header</dt><dd><code>Authorization: Bearer &lt;API anahtarı&gt;</code>. Anahtar burada gider, bu yüzden gizli tutulur.</dd>
+        <dt>body</dt><dd><code>model</code>, <code>messages</code> listesi ve varsa ayarlar (<code>temperature</code>, <code>max_tokens</code>…)</dd>
+        <dt>cevap</dt><dd><code>choices[0].message.content</code> (metin), <code>finish_reason</code>, <code>usage</code> (token sayıları)</dd>
+      </dl>
+      <p>Postman'deki istekler de tam olarak bu yapıda. Fark sadece adres ve anahtar.</p>
+    </div>
+  </div>
+
+  <div class="cells">
+    <div class="cl"><span class="n">1.1</span><div><h4>İlk API çağrısı</h4><p>Tek bir <code>user</code> mesajı gönderiyoruz, cevap metni geliyor.</p></div></div>
+    <div class="cl"><span class="n">1.2</span><div><h4>Aynı kod, iki provider</h4><p>Sadece <code>client</code> ve model adı değişiyor. Yukarıdaki diyagramın ilk iki yolu. OpenRouter'da ücretsiz Nemotron'u kullanıyoruz; model farklı olduğu için cevaplar da farklı. Ana fikir: <b>provider değiştirmek kodu değiştirmez.</b></p></div></div>
+    <div class="cl"><span class="n">1.3</span><div><h4>system rolü</h4><p><code>system</code> kuralları koyar (kimsin, nasıl cevap verirsin), <code>user</code> soruyu sorar.</p></div></div>
+    <div class="cl"><span class="n">1.4</span><div><h4>Model hatırlamaz</h4><p>İlk istekte adımızı söylüyoruz, ikinci istekte history'yi <b>göndermeden</b> soruyoruz. <span class="watch">Bekle: model adı bilemez.</span></p></div></div>
+    <div class="cl"><span class="n">1.5</span><div><h4>Hafıza = history'yi yeniden göndermek</h4><p><code>Chat</code> sınıfı her soruda <code>history</code> listesinin tamamını gönderir. Çıktıda liste rollere göre renkli ve ham hâliyle görünür.</p></div></div>
+  </div>
+  <div class="reqs">
+    <div class="req">
+      <span class="t">1.4 · 2. istekte giden liste</span>
+      <div class="msg ghost"><i>—</i>önceki mesajlar gönderilmedi</div>
+      <div class="msg user"><i>user</i>Benim adım neydi?</div>
+      <div class="msg reply"><i>cevap</i>Üzgünüm, adınızı bilmiyorum.</div>
+    </div>
+    <div class="req">
+      <span class="t">1.5 · 2. istekte giden liste (chat.history)</span>
+      <div class="msg system"><i>system</i>Kısa cevap ver.</div>
+      <div class="msg user"><i>user</i>Benim adım Ergün.</div>
+      <div class="msg assistant"><i>assistant</i>Merhaba Ergün!</div>
+      <div class="msg user"><i>user</i>Benim adım neydi?</div>
+      <div class="msg reply"><i>cevap</i>Adınız Ergün.</div>
+    </div>
+  </div>
+  <p class="note">Model bir şey hatırlamıyor; adı her istekte listenin içinden yeniden okuyor. Liste uzadıkça input token'ı ve maliyet büyür (1.6).</p>
+
+  <div class="cells">
+    <div class="cl"><span class="n">1.6</span><div><h4>ask() büyüyor: süre, token, maliyet</h4><p>Her response'ta bir <code>usage</code> alanı var. <code>ask()</code> artık süreyi ve token sayılarını da yazıyor; <code>cost()</code> bunları 0.2'deki <code>PRICES</code> ile çarpıyor. Output token'ı genelde input'tan pahalı.</p></div></div>
+    <div class="cl"><span class="n">1.7</span><div><h4>Response'un içi</h4><p>Response'un JSON hâli, <code>usage</code> alanları, <code>model</code>, <code>finish_reason</code>, <code>system_fingerprint</code>. Aşağıdaki ağaç ve SDK dosyaları bu hücre için.</p></div></div>
+  </div>
+  <div class="grid2">
+    <div class="tree">
+<span class="k">ChatCompletion</span> <span class="c">(response)</span><br>
+├─ id, model, system_fingerprint<br>
+├─ <span class="k">choices</span> <span class="c">← liste: n=3 olursa 3 eleman (1.8)</span><br>
+│&nbsp;&nbsp;└─ [0]<br>
+│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├─ <span class="k">message</span>.role = "assistant"<br>
+│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├─ <span class="k">message.content</span> <span class="c">← cevap metni</span><br>
+│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─ <span class="k">finish_reason</span> <span class="c">stop · length · tool_calls · content_filter</span><br>
+└─ <span class="k">usage</span> <span class="c">(CompletionUsage)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;├─ prompt_tokens: <span class="int">int</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;├─ completion_tokens: <span class="int">int</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;├─ total_tokens: <span class="int">int</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;├─ prompt_tokens_details: <span class="opt">Optional</span> <span class="c">→ cached_tokens</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;└─ completion_tokens_details: <span class="opt">Optional</span> <span class="c">→ reasoning_tokens</span>
+    </div>
+    <div class="card info">
+      <h3>SDK'nın içine bakmak</h3>
+      <ul>
+        <li><b><span style="color:var(--green)">int</span></b> yazan alan her response'ta gelir. <b><span style="color:var(--accent)">Optional[...] = None</span></b> yazan alan gelmeyebilir; gelmezse <code>None</code> olur.</li>
+        <li>Response'un yapısı: <code>openai/types/chat/chat_completion.py</code> (<code>ChatCompletion</code>, <code>Choice</code>)</li>
+        <li>usage alanları: <code>openai/types/completion_usage.py</code> (<code>CompletionUsage</code>)</li>
+        <li>Açmak için kelimeye <b>Ctrl+tık</b>, ya da sağ tık → <b>Peek → Peek Definition</b> (hücrenin içinde açılır). Geri dönmek: <b>Alt+←</b>.</li>
+        <li>Bu sınıflarda işlem yapan kod yok: API'nin gönderdiği JSON'un <b>haritası</b>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="cells">
+    <div class="cl"><span class="n">1.8</span><div><h4>n: tek istekte birden fazla cevap</h4><p><code>n=3</code> ile üç alternatif cevap: <code>choices</code>'ın neden liste olduğu ve neden hep <code>[0]</code> yazdığımız. Input bir kez sayılır, output üç cevabın toplamıdır.</p></div></div>
+    <div class="cl"><span class="n">1.9</span><div><h4>stream: cevap parça parça gelir</h4><p><code>stream=True</code> ile cevap tek seferde değil, <b>chunk</b>'lar hâlinde gelir; her chunk genelde tek bir token. Notebook'ta her chunk farklı renkte ve yavaşlatılmış (<code>DELAY</code>). ChatGPT'de yazının akması bu.</p></div></div>
+  </div>
+  <div class="streambox" id="stream"></div>
+  <div class="row"><button class="primary" id="streamgo">Akışı oynat</button><span class="note">Temsilî: her renk bir chunk.</span></div>
+</section>
+
+<!-- 2 PARAMETRELER -->
+<section class="panel" id="s2">
+  <h2><span class="tag">2</span> Üretimi yöneten parametreler</h2>
+  <div class="cells">
+    <div class="cl"><span class="n">2.0</span><div><h4>ask() büyüyor: parametreler</h4><p><code>**params</code> ile temperature, top_p, max_tokens gibi ayarları API'ye olduğu gibi gönderiyoruz. <code>verbose=False</code> sessiz çalıştırır. Dönen sözlüğe <code>finish_reason</code> (neden durdu?) ve <code>raw</code> (ham response, logprobs için) eklendi.</p></div></div>
+  </div>
+
+  <h3>create() parametre haritası</h3>
+  <p class="note"><code>client.chat.completions.create</code> imzasında 40'a yakın parametre var. Hepsini bilmek gerekmiyor:</p>
+  <div class="grid3">
+    <div class="card"><h3 style="color:var(--green)">Bugün kullandıklarımız</h3><p><code>messages</code> · <code>model</code> · <code>temperature</code> · <code>top_p</code> · <code>max_tokens</code> (yeni adı <code>max_completion_tokens</code>) · <code>logprobs</code> · <code>top_logprobs</code> · <code>n</code> · <code>stream</code> · <code>seed</code> · <code>reasoning_effort</code> · <code>response_format</code> · <code>tools</code></p></div>
+    <div class="card"><h3 style="color:var(--blue)">Bilmekte fayda var</h3><p><code>stop</code> (şu metni görünce dur) · <code>presence_penalty</code>, <code>frequency_penalty</code> (tekrarı azaltır) · <code>verbosity</code> (cevap uzunluğu, yeni modellerde) · <code>tool_choice</code> · <code>parallel_tool_calls</code></p></div>
+    <div class="card"><h3 style="color:var(--purple)">Üretim ortamı için</h3><p><code>prompt_cache_key</code> (önbellek, <code>cached_tokens</code> ile ilgili) · <code>service_tier</code> (hız/fiyat sınıfı) · <code>store</code>, <code>metadata</code> · <code>safety_identifier</code></p></div>
+  </div>
+
+  <h3>Bir sonraki token nasıl seçilir?</h3>
+  <p class="note">Olasılıklar <b>temsilîdir</b>; gerçeklerini 2.1'de <code>logprobs</code> ile göreceğiz. Kaydırıcıları oynat, "10 kez üret" ile çeşitliliği gör.</p>
+  <div class="prompt">Ankara, Türkiye'nin <span class="blank" id="blank">___</span></div>
+  <div class="row" style="gap:18px">
+    <label class="sl">temperature <b id="tVal">0.70</b><input type="range" id="tIn" min="0" max="2" step="0.05" value="0.7"></label>
+    <label class="sl">top_p <b id="pVal">1.00</b><input type="range" id="pIn" min="0.05" max="1" step="0.05" value="1"></label>
+    <div class="row"><button class="primary" id="sample">10 kez üret</button><button id="reset">Sıfırla</button></div>
+  </div>
+  <div class="grid2">
+    <div class="bars" id="bars"></div>
+    <div class="card">
+      <h3>Ne görüyoruz?</h3>
+      <ul>
+        <li><b>temperature → 0:</b> hep en olası token seçilir; cevap tekrarlanabilir.</li>
+        <li><b>temperature ↑:</b> dağılım düzleşir; düşük olasılıklı adaylar da seçilmeye başlar.</li>
+        <li><b>top_p:</b> olasılıkları büyükten küçüğe toplar, eşiği geçince kalanları eler (üstü çizili olanlar).</li>
+        <li>Genel öneri: ikisinden <b>yalnızca birini</b> değiştir.</li>
+      </ul>
+      <div class="samples" id="samples"></div>
+    </div>
+  </div>
+  <div class="cells">
+    <div class="cl"><span class="n">2.1</span><div><h4>logprobs: gerçek olasılıklar</h4><p>Yukarıdaki simülatörün gerçek hali: model <i>Ankara, Türkiye'nin</i> cümlesinden sonra hangi token'a ne olasılık veriyor?</p></div></div>
+    <div class="cl"><span class="n">2.2</span><div><h4>temperature 0 · 0.7 · 1.2</h4><p>Aynı slogan sorusu her ayarda 5 kez. <span class="watch">Bekle: 0'da cevaplar neredeyse aynı, 1.2'de dağılıyor.</span></p></div></div>
+    <div class="cl"><span class="n">2.3</span><div><h4>top_p 0.1 · 1.0</h4><p>temperature = 1 sabitken aday havuzunu daraltıyoruz. 0.1'de sadece en olası adaylar kalır.</p></div></div>
+    <div class="cl"><span class="n">2.4</span><div><h4>max_tokens ve finish_reason</h4><p>Üç paragraf istiyoruz ama 30 token sınırı koyuyoruz. <code>finish_reason</code> kırmızı <code>"length"</code> ise cevap yarıda kesildi.</p></div></div>
+    <div class="cl"><span class="n">2.5</span><div><h4>seed: tekrarlanabilirlik</h4><p>temperature = 1 iken aynı <code>seed</code> büyük ölçüde aynı cevabı verir. Garanti değil: 1.7'deki <code>system_fingerprint</code> değişirse sonuç da değişebilir.</p></div></div>
+  </div>
+  <div class="tablewrap">
+    <table class="t">
+      <tr><th>Görev</th><th>temperature</th><th>Not</th></tr>
+      <tr><td>Bilgi sorusu, classification, JSON, kod, RAG</td><td><code>0 – 0,3</code></td><td>Tutarlı ve tekrarlanabilir</td></tr>
+      <tr><td>Özet, yeniden yazma</td><td><code>0,3 – 0,7</code></td><td>Biraz esneklik</td></tr>
+      <tr><td>Beyin fırtınası, yaratıcı metin</td><td><code>0,7 – 1</code></td><td>Çeşitlilik artar, hata riski de</td></tr>
+      <tr><td>max_tokens</td><td>—</td><td>Cevap uzunluğu ve maliyet sınırı</td></tr>
+    </table>
+  </div>
+  <p class="note">Bunlar kural değil, başlangıç noktası. Doğru değeri kendi görevinde deneyerek bulursun.</p>
+</section>
+
+<!-- CONTEXT -->
+<section class="panel">
+  <h2><span class="tag">2+</span> Context window bir bütçedir</h2>
+  <p class="note">Modelin gördüğü her şey aynı pencereye sığmak zorunda: system mesajı, history, RAG chunk'ları, soru <b>ve</b> cevaba ayrılan yer. Değerler temsilî token sayılarıdır.</p>
+  <div class="row" style="gap:18px">
+    <label class="sl">Context window
+      <select id="win"><option value="8000">8K</option><option value="32000" selected>32K</option><option value="128000">128K</option><option value="1000000">1M</option></select>
+    </label>
+    <label class="sl">Sohbet turu (history) <b id="turnV">10</b><input type="range" id="turn" min="0" max="200" value="10"></label>
+    <label class="sl">RAG: chunk sayısı (k) <b id="kV">3</b><input type="range" id="k" min="0" max="50" value="3"></label>
+    <label class="sl">chunk boyutu (token) <b id="csV">300</b><input type="range" id="cs" min="50" max="2000" step="50" value="300"></label>
+    <label class="sl">max_tokens <b id="mtV">800</b><input type="range" id="mt" min="100" max="8000" step="100" value="800"></label>
+  </div>
+  <div class="budget" id="budget"></div>
+  <div class="legend">
+    <span><i style="background:#13203A"></i>system ~300</span>
+    <span><i style="background:#3D6FD9"></i>history (tur × ~150)</span>
+    <span><i style="background:#2E9E6A"></i>RAG chunk'ları (k × boyut)</span>
+    <span><i style="background:#9B6BD6"></i>soru ~50</span>
+    <span><i style="background:#E8792A"></i>cevap payı (max_tokens)</span>
+  </div>
+  <div class="status ok" id="bstat"></div>
+  <p class="note">Pencere büyük diye her şeyi doldurmak iyi değildir: uzun context <b>daha pahalı, daha yavaş</b> ve model ortadaki bilgiyi gözden kaçırabilir. Seçerek göndermek (RAG, history'yi özetlemek) çoğu zaman daha iyi sonuç verir.</p>
+</section>
+
+<!-- REASONING -->
+<section class="panel">
+  <h2><span class="tag purple">2.6 öncesi</span> Reasoning modelleri</h2>
+  <div class="grid2">
+    <div class="card purple">
+      <h3>Reasoning modeli ne yapar?</h3>
+      <ul>
+        <li>Cevabı yazmaya başlamadan önce içeride bir "düşünme" metni üretir: problemi parçalara ayırır, adımları dener, kontrol eder.</li>
+        <li>Bu düşünme metni ekranda <b>görünmez</b>; Chat Completions API'si sadece sayısını verir: <code>completion_tokens_details.reasoning_tokens</code>.</li>
+        <li>Görünmese de <code>completion_tokens</code>'a dahildir ve <b>ücretlendirilir</b>.</li>
+        <li><code>reasoning_effort</code> düşünme payını ayarlar: <code>low</code> → az düşünür, hızlı ve ucuz; <code>high</code> → çok düşünür, yavaş ve pahalı, zor sorularda daha isabetli.</li>
+        <li>Reasoning modelleri genelde <code>temperature</code>, <code>top_p</code>, <code>logprobs</code> kabul etmez. 5.1'deki ⚠ uyarıları bundan.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Bizim modellerimiz</h3>
+      <ul>
+        <li><code>gpt-4o-mini</code>: reasoning <b>yok</b>, <code>reasoning_effort</code>'u reddeder. Düşünmeden cevaba başlar.</li>
+        <li><code>gpt-5.4-nano</code>: reasoning modeli, 2.7'de kullanıyoruz.</li>
+        <li><code>gpt-5.6-luna</code>, <code>gpt-6-luna</code>: <code>temperature</code> kabul etmiyor (5.1).</li>
+        <li><code>nemotron-3.5-lightning:free</code>: 5.1'de soru başına ~1100 output token ve ~8 sn. Uzun uzun düşündüğünün işareti.</li>
+        <li><code>gpt-5-nano</code>: listede vardı, <b>emekliye ayrıldı</b> (2.6).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cells">
+    <div class="cl err"><span class="n">2.6</span><div><h4>Sorun ne?</h4><p>Hücre bilerek hata veriyor. Önce katılımcılarla birlikte traceback'in <b>son satırını</b> okuyun. Sonra: listede olan bir model emekliye ayrılabilir; model adını tek bir ayar yerinde tutmak bu yüzden önemli. <b>Run All burada durur</b>, 2.7'den <b>Execute Cell and Below</b> ile devam.</p></div></div>
+    <div class="cl"><span class="n">2.7</span><div><h4>Reasoning olan ve olmayan model</h4><p>"'Afyonkarahisar' kelimesinde kaç tane 'a' var? Önce sadece sayıyı yaz." Doğru cevap <b>4</b>. <code>gpt-4o-mini</code> düşünmeden sayıya başlamak zorunda kalır ve genelde yanılır; ayrıca metni harf harf değil <b>token token</b> görür. <code>gpt-5.4-nano</code> içeride düşünüp bulur. <span class="watch">Provada: 4o-mini 3 denemede de yanıldı, low ve high ikisi de buldu.</span> <code>reasoning_tokens</code> her çalıştırmada değişir; high genelde daha fazla düşünür ama her seferinde değil.</p></div></div>
+  </div>
+</section>
+
+<!-- 3 JSON -->
+<section class="panel" id="s3">
+  <h2><span class="tag">3</span> Structured output: üç deneme</h2>
+  <p class="note">Görev: müşteri mesajından <b>category, sentiment ve urgency</b> çıkarmak. Bir programın kullanabilmesi için çıktı her seferinde aynı yapıda olmalı.</p>
+  <div class="grid3">
+    <div class="card"><h3>1 · Sadece prompt</h3><p>"JSON döndür" diyoruz. Çoğu zaman olur; ama model metni <code>```json</code> bloğuyla sarabilir ya da açıklama ekleyebilir. <b>Program parse edemez.</b></p></div>
+    <div class="card"><h3>2 · JSON mode</h3><p><code>response_format={"type": "json_object"}</code> → çıktı <b>geçerli JSON</b>. Ama alan adları ve değerleri garanti değil.</p></div>
+    <div class="card"><h3>3 · Schema (Pydantic)</h3><p>Alanları ve izin verilen değerleri tanımlıyoruz: <code>category: Literal[...]</code>. Model schema'ya uyar, Python tarafında doğrulanır. <b>Production'da tercih edilen.</b></p></div>
+  </div>
+  <div class="flow"><span>"Ödemem iki kez çekilmiş, acilen iade istiyorum."</span><span class="a">→</span><span>{"category": "payment", "sentiment": "negative", "urgency": "high", "summary": "…"}</span></div>
+  <div class="cells">
+    <div class="cl"><span class="n">3.1</span><div><h4>Müşteri mesajları</h4><p><code>data/customer_messages.csv</code> dosyasından 5 mesaj.</p></div></div>
+    <div class="cl"><span class="n">3.2</span><div><h4>Deneme 1: sadece prompt</h4><p>Alanları ve izin verilen değerleri prompt'ta yazıyoruz, temperature = 0.</p></div></div>
+    <div class="cl"><span class="n">3.3</span><div><h4>Parse edilebiliyor mu?</h4><p><code>json.loads</code> deniyoruz. Hata verirse model JSON'u açıklama ya da kod bloğuyla sarmıştır.</p></div></div>
+    <div class="cl"><span class="n">3.4</span><div><h4>Deneme 2: JSON mode</h4><p>Aynı prompt + <code>json_object</code>. Çıktı her zaman parse edilir.</p></div></div>
+    <div class="cl"><span class="n">3.5</span><div><h4>Deneme 3: Pydantic schema</h4><p><code>Analysis</code> sınıfı ve <code>client.chat.completions.parse</code>; 5 mesajın sonucu tablo olarak gelir.</p></div></div>
+    <div class="cl"><span class="n">3.6</span><div><h4>Aynı görev, üç model</h4><p><code>gpt-4o-mini</code>, <code>gpt-5.4-nano</code> (classification'da iyi) ve <code>gpt-6-luna</code> (genel işler) aynı 5 mesajı sınıflandırıyor. İlk tablo modellerin nerede ayrıştığını, ikincisi süre ve maliyeti gösterir. <b>3.5'teki <code>Analysis</code>'i kullanır</b>, önce 3.5 çalışmış olmalı.</p></div></div>
+  </div>
+  <p class="note">Schema desteği modele göre değişir; model seçerken bakılacak özelliklerden biri.</p>
+</section>
+
+<!-- 4 EMBEDDING -->
+<section class="panel" id="s4">
+  <h2><span class="tag">4</span> Embedding: anlamı sayıya çevirmek <span class="tag blue">cosine similarity</span></h2>
+  <p class="note"><b>LLM metin üretir, embedding modeli metni sayıya çevirir.</b> Gerçek embedding'ler yüzlerce, binlerce boyutludur (<code>text-embedding-3-small</code>: 1536). Burada fikri görmek için <b>temsilî 2 boyutlu</b> vektörler var. Cosine similarity iki ok arasındaki <b>açıya</b> bakar: aynı yön → 1, dik → 0. Bir ifadeye tıkla.</p>
+  <div class="formula">cos(a, b) = (a · b) / (‖a‖ · ‖b‖)</div>
+  <div class="grid2">
+    <svg id="emb" viewBox="0 0 800 400" role="img" aria-label="Temsilî 2 boyutlu embedding haritası"></svg>
+    <div class="card">
+      <h3>Sorgu: <span id="qname" style="color:var(--accent)"></span></h3>
+      <div class="simlist" id="sims"></div>
+      <p>Ortak kelime olmasa da anlamca yakın ifadeler yakın çıkar: <b>"Param iki kere çekildi"</b> ile <b>"Çift çekilen ödemeler iade edilir"</b> gibi.</p>
+    </div>
+  </div>
+  <div class="cells">
+    <div class="cl"><span class="n">4.1</span><div><h4>Doküman</h4><p>Kurgusal Örnek Akademi FAQ'su: <code>data/faq.md</code>, 16 bölüm, ~455 kelime. Hücre kelime ve <b>token</b> sayısını birlikte yazar (<code>tiktoken</code>, gpt-4o ailesinin tokenizer'ı): Türkçede bir kelime genelde birden fazla token.</p></div></div>
+    <div class="cl"><span class="n">4.2</span><div><h4>Embedding</h4><p><code>embed()</code>: cümle → vektör. "Faturamı nasıl öderim?" → 1536 sayı; hücre boyutu ve ilk 8 sayıyı gösterir, tamamı için yorum satırı hazır. Tek başına bir şey ifade etmez; anlamı karşılaştırınca ortaya çıkar.</p></div></div>
+    <div class="cl"><span class="n">4.3</span><div><h4>Cosine similarity, elle</h4><p>Formülü numpy ile yazıyoruz. Sorgu mavi, her skorun yanında yeşil bir çubuk. <span class="watch">Bekle: "köpeğim için mama" kedi mamasına yakın, fatura iadesine uzak.</span></p></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card info">
+      <h3>Tek provider'a bağlı kalmamak</h3>
+      <p>0.2'de <code>EMBED_PROVIDER = "local"</code> yapılırsa 4.2 <b>MiniLM</b>'i kullanır: bilgisayarda çalışır, 384 boyutlu vektör üretir, ilk kullanımda ~470 MB indirilir, anahtar istemez. Gerçek projelerde bir provider çökerse uygulama çalışmaya devam etsin diye alternatif tutulur.</p>
+    </div>
+    <div class="card warn">
+      <h3>Ama dikkat: embedding'ler birbirinin yerine geçmez</h3>
+      <p>Farklı embedding modellerinin vektörleri <b>karşılaştırılamaz</b> (boyutları bile farklı: 1536 ve 384). Model değişirse bütün dokümanları yeniden embed etmek gerekir. <b>LLM fallback kolay, embedding fallback değil.</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- CHUNK -->
+<section class="panel">
+  <h2><span class="tag">4.4</span> Chunking: chunk_size ve overlap</h2>
+  <p class="note">Bütün dokümanı tek vektöre çevirirsek her konu karışır, arama hiçbir şeyi net bulamaz. Parçalara (<b>chunk</b>) bölünce her chunk tek bir konuyu temsil eder. <b>overlap</b>, bir bilginin chunk sınırında ikiye bölünmesini önler (mor = bir önceki chunk'la ortak kelimeler). Bir test sorusu seç: cevabı içeren chunk <b>yeşil</b>.</p>
+  <div class="row" style="gap:18px">
+    <div class="row"><button class="on" data-mode="word">chunk_by_words</button><button data-mode="head">chunk_by_headings</button></div>
+    <label class="sl">chunk_size (kelime) <b id="szV">40</b><input type="range" id="sz" min="8" max="150" value="40"></label>
+    <label class="sl">overlap (kelime) <b id="ovV">8</b><input type="range" id="ov" min="0" max="30" value="8"></label>
+    <label class="sl">Test sorusu <select id="tq"></select></label>
+  </div>
+  <div class="kpi" id="kpi"></div>
+  <div class="chunks" id="chunks"></div>
+  <p class="note">Notebook'taki 4.4 aynı iki yöntemin bütün chunk'larını token sayılarıyla yazar. Bu görselleştirici kelime sayar.</p>
+</section>
+
+<!-- RETRIEVAL -->
+<section class="panel">
+  <h2><span class="tag">4.5</span> Retrieval: VectorIndex nasıl çalışıyor?</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Hazırlık · bir kez</h3>
+      <div class="flow"><span>16 chunk</span><span class="a">→</span><span>embed()</span><span class="a">→</span><span>vectors matrisi (16 × 1536)</span></div>
+      <h3 style="margin-top:6px">Arama · her soruda</h3>
+      <div class="flow"><span>soru</span><span class="a">→</span><span>embed()</span><span class="a">→</span><span>q (1536)</span><span class="a">→</span><span>cosine(q, her satır)</span><span class="a">→</span><span>16 skor</span><span class="a">→</span><span>en yüksek k chunk</span></div>
+      <p><code>self.vectors</code> bir fonksiyon değil: 4.2'deki <code>embed()</code>'in bütün chunk'lara uygulanmasıyla çıkan matris. Her satır bir chunk'ın vektörü.</p>
+    </div>
+    <div class="card purple">
+      <h3>Hangi vector database'i kullanıyoruz?</h3>
+      <p>Hiçbirini. <code>VectorIndex</code> mini bir taklit: vektörler bellekte bir numpy matrisinde, soru her vektörle tek tek karşılaştırılıyor (<b>brute-force</b>). Chroma, FAISS, pgvector, Qdrant gibi gerçek vector DB'ler aynı işi büyük ölçekte yapar:</p>
+      <ul>
+        <li>milyonlarca vektörde hızlı arama (ANN index, ör. HNSW)</li>
+        <li>verinin kalıcı saklanması</li>
+        <li>metadata ile filtreleme</li>
+      </ul>
+      <p><b>Önümüzdeki haftalarda kullanacağız.</b></p>
+    </div>
+  </div>
+  <div class="cells">
+    <div class="cl"><span class="n">4.5</span><div><h4>Retrieval</h4><p>Bu RAG'deki <b>R</b>. "Param iki kere çekildi" sorusunda "para" ya da "çekildi" kelimesi geçmese de Ödeme bölümü en üstte çıkar. Hücre matrisin boyutunu, soruyu ve en yakın 3 chunk'ı tam metniyle yazar.</p></div></div>
+    <div class="cl"><span class="n">4.6</span><div><h4>Chunking stratejisi deneyi</h4><p>12 test sorusu (<code>data/test_questions.csv</code>), her birinin cevabında geçmesi gereken bilgi belli. 5 strateji için üç ölçüm: <b>recall@1</b> (ilk sıradaki chunk cevabı içeriyor mu?), <b>recall@3</b> (ilk 3'ten biri içeriyor mu?), <b>avg_context_tokens</b> (LLM'e giden ortalama token). <span class="watch">Asıl tradeoff: büyük chunk'ta recall yüksek çıkabilir ama LLM'e çok daha fazla token gider: maliyet ve gürültü artar.</span> Doğru chunk_size'ı ezberden değil, kendi sorularınla ölçerek seçersin.</p></div></div>
+  </div>
+</section>
+
+<!-- RAG -->
+<section class="panel">
+  <h2><span class="tag">4.7</span> Mini RAG: bul → ekle → cevapla</h2>
+  <div class="flow"><span>soru</span><span class="a">→</span><span>retrieval (4.5)</span><span class="a">→</span><span>k chunk = context</span><span class="a">→</span><span>system + BELGELER + SORU</span><span class="a">→</span><span>LLM</span><span class="a">→</span><span>cevap + [kaynak]</span></div>
+  <div class="grid2">
+    <div class="cells">
+      <div class="cl"><span class="n">4.7</span><div><h4>Mini RAG</h4><p>Bulunan chunk'lar <code>BELGELER</code> başlığıyla soruya eklenir. <code>system</code> talimatı: yalnızca belgelere dayan, yoksa "bilmiyorum" de, sonunda <code>[kaynak: …]</code> yaz. temperature = 0.</p></div></div>
+      <div class="cl"><span class="n">4.8</span><div><h4>Dokümanda olmayan soru</h4><p>"Kursun fiyatı ne kadar?" <span class="watch">Bekle: model uydurmamalı, "Bu bilgi elimdeki belgelerde yok" demeli.</span></p></div></div>
+    </div>
+    <div class="card">
+      <h3>Püf noktaları</h3>
+      <ul>
+        <li><b>Net talimat:</b> "belgede yoksa bilmiyorum de" uydurmayı azaltır.</li>
+        <li><b>temperature = 0:</b> bilgi cevabında yaratıcılık istemiyoruz.</li>
+        <li><b>Kaynak göster:</b> kullanıcı doğrulayabilir, biz hatayı izleyebiliriz.</li>
+        <li><b>İki ayrı ölçüm:</b> retrieval doğru chunk'ı buldu mu (recall@k)? Cevap chunk'a sadık mı (faithfulness)?</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5 MODEL SEÇİMİ -->
+<section class="panel" id="s5">
+  <h2><span class="tag">5</span> Model nasıl seçilir, nasıl ölçülür?</h2>
+  <div class="tablewrap">
+    <table class="t">
+      <tr><th>Kriter</th><th>Sorulacak soru</th></tr>
+      <tr><td>Görev</td><td>Sohbet, kod, uzun doküman, görsel, Türkçe?</td></tr>
+      <tr><td>Kalite</td><td>Benim görevimde ne kadar doğru?</td></tr>
+      <tr><td>Maliyet</td><td>Input / output token fiyatı × ayda kaç istek?</td></tr>
+      <tr><td>Hız</td><td>Kullanıcı ne kadar bekleyebilir?</td></tr>
+      <tr><td>Context window</td><td>Dokümanlarım ve history sığıyor mu?</td></tr>
+      <tr><td>Özellikler</td><td>JSON schema, tool calling, görsel input, reasoning?</td></tr>
+      <tr><td>Gizlilik</td><td>Veri dışarı çıkabilir mi? Gerekirse açık model, kendi sunucum (★2).</td></tr>
+    </table>
+  </div>
+
+  <h3>Elimizdeki modeller</h3>
+  <div class="tablewrap">
+    <table class="t">
+      <tr><th>Model</th><th>Güçlü olduğu iş</th><th>Fiyat (1M token, $) input / output</th></tr>
+      <tr><td><code>gpt-6-luna</code></td><td>Sohbet, özet, otomasyon</td><td class="num">0,10 / 0,50</td></tr>
+      <tr><td><code>gpt-5.6-luna</code></td><td>Metin ve bilgi çıkarma</td><td class="num">0,20 / 1,20</td></tr>
+      <tr><td><code>gpt-5.4-nano</code></td><td>Classification · reasoning modeli (2.7)</td><td class="num">0,20 / 1,25</td></tr>
+      <tr class="dead"><td><code>gpt-5-nano</code></td><td>Emekliye ayrıldı (2.6)</td><td class="num">0,05 / 0,40</td></tr>
+      <tr><td><code>gpt-4o-mini</code></td><td>Metin ve görsel yorumlama · atölyenin ana modeli</td><td class="num">0,15 / 0,60</td></tr>
+      <tr><td><code>nvidia/nemotron-3.5-lightning:free</code></td><td>OpenRouter, ücretsiz</td><td class="num">0 / 0</td></tr>
+      <tr><td><code>text-embedding-3-small</code></td><td>Semantic search · RAG'de kullandığımız</td><td class="num">0,02 / —</td></tr>
+      <tr><td><code>text-embedding-3-large</code></td><td>Semantic search, daha yüksek kalite</td><td class="num">0,13 / —</td></tr>
+    </table>
+  </div>
+  <div class="grid2">
+    <div class="card warn">
+      <h3>OpenRouter ücretsiz modelleri</h3>
+      <ul>
+        <li>Adı <code>:free</code> ile biter. Değişebilir: provada Nemotron 3 Nano ücretliye döndü, Gemini 2.5 Flash tamamen kalktı.</li>
+        <li>Güncel liste için 0.2'deki yorum satırı: <code>router_client.models.list()</code> içinden <code>:free</code> ile bitenler.</li>
+        <li>Günlük sınır: toplamda 10 krediden az satın alan hesapta 50 istek, en az 10 kredi alanda 1000 istek.</li>
+        <li>Ücretsiz endpoint'lere gizli ya da kişisel veri gönderilmemeli.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Leaderboard mı, kendi test setin mi?</h3>
+      <p>Leaderboard'lar genel bir fikir verir ve kısa liste çıkarmak için iyidir; ama <b>senin görevini ölçmez</b>. En güvenilir yöntem: 10–50 gerçek soru + beklenen bilgi, aynı RAG, farklı modeller. Önce küçük ve ucuz modelle başla, yetmiyorsa büyüğe geç.</p>
+    </div>
+  </div>
+  <div class="cells">
+    <div class="cl"><span class="n">5.0</span><div><h4>ask() son hali: her modelle çalışsın</h4><p>API çağrısını <code>try</code> içine aldık. Hata mesajında "unsupported" geçiyorsa <code>temperature</code>, <code>top_p</code>, <code>logprobs</code> çıkarılır, <code>max_tokens</code>'ın adı <code>max_completion_tokens</code> yapılır, sarı bir ⚠ uyarısı yazılır (her model için bir kez) ve istek tekrar gönderilir. Başka bir hataysa gizlenmez. <b>Neden:</b> RAG <code>temperature=0</code> gönderiyor; bu ekleme olmasa reasoning modelleri karşılaştırmadan düşerdi.</p></div></div>
+    <div class="cl"><span class="n">5.1</span><div><h4>Aynı RAG, farklı modeller + LLM-as-judge</h4><p>Her model 12 test sorusunu RAG ile cevaplar. <b>Hakem</b> model (<code>gpt-4o-mini</code>) her cevabı beklenen bilgiyle karşılaştırıp 0 ya da 1 verir. Hata veren modeller kırmızı "Hatalar" bölümünde ilk hata mesajıyla listelenir. 1.6 (<code>cost</code>), 4.1–4.7 ve 5.0 çalışmış olmalı.</p></div></div>
+  </div>
+  <h3>Prova sonucu (12 soru)</h3>
+  <div class="tablewrap">
+    <table class="t">
+      <tr><th>model</th><th>accuracy</th><th>avg_seconds</th><th>avg_output_tokens</th><th>total_cost_usd</th></tr>
+      <tr><td><code>gpt-4o-mini</code></td><td class="num">0.92</td><td class="num">1.12</td><td class="num">41</td><td class="num">0.000800</td></tr>
+      <tr><td><code>gpt-5.4-nano</code></td><td class="num">1.00</td><td class="num">1.34</td><td class="num">71</td><td class="num">0.001739</td></tr>
+      <tr><td><code>gpt-5.6-luna</code></td><td class="num">1.00</td><td class="num">1.65</td><td class="num">47</td><td class="num">0.001354</td></tr>
+      <tr class="best"><td><code>gpt-6-luna</code></td><td class="num">1.00</td><td class="num">1.56</td><td class="num">67</td><td class="num">0.000741</td></tr>
+      <tr><td><code>nemotron-3.5-lightning:free</code></td><td class="num">1.00</td><td class="num">8.38</td><td class="num">1095</td><td class="num">0.000000</td></tr>
+    </table>
+  </div>
+  <ul class="note" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px">
+    <li><b>gpt-4o-mini:</b> 12'de 11, en ucuz OpenAI modeli ama tek hatalı model.</li>
+    <li><b>gpt-6-luna:</b> tam doğru ve ücretli modellerin en ucuzu → bu görev için en iyi denge.</li>
+    <li><b>Nemotron:</b> tam doğru ve ücretsiz, ama ~8 sn ve ~1100 output token: görünmeyen reasoning'in bedeli zaman.</li>
+    <li>12 soruda 0.92 ile 1.00 arasındaki fark tek bir soru. Kesin hüküm için test seti büyümeli. Değerler her çalıştırmada biraz değişir.</li>
+  </ul>
+  <div class="card info"><h3>LLM-as-judge</h3><p>Pratik ama kusursuz değil: hakem modelin de hatası olabilir. Kritik işlerde birkaç örneği insan gözüyle de kontrol et.</p></div>
+</section>
+
+<!-- ★1 TOOL CALLING -->
+<section class="panel" id="sx">
+  <h2><span class="tag">★1</span> Tool calling: model karar verir, kod çalıştırır</h2>
+  <p class="note">Gerçek hava durumu: <b>Open-Meteo</b> (ücretsiz, anahtarsız). Adım adım ilerle; her adımda kimin kime ne gönderdiği yanıyor.</p>
+  <div class="stepper">
+    <button id="tprev">← Geri</button>
+    <button class="primary" id="tnext">Sonraki adım →</button>
+    <button id="tall">Hepsini göster</button>
+    <span class="note" id="tcount"></span>
+  </div>
+  <div class="stepinfo" id="tinfo"></div>
+  <svg class="dia" id="tool" viewBox="0 0 760 560" role="img" aria-label="Tool calling adım adım: kullanıcı, kod, model ve Open-Meteo arasındaki mesajlar"></svg>
+  <div class="cells">
+    <div class="cl"><span class="n">★1</span><div><h4>Hücrenin üç çıktısı</h4><p><b style="color:var(--blue)">1 · Model diyor ki</b> (adım 3): fonksiyon adı ve argümanlar. <b style="color:#B98A00">2 · Uygulama çalıştırdı</b> (adım 7): Open-Meteo'dan gelen gerçek veri. <b style="color:var(--green)">3 · Model cevaplıyor</b> (adım 9). <code>day</code> parametresi <code>enum</code>: model "yarın"ı kendisi <code>tomorrow</code>'a çevirir.</p></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card warn"><h3>Akılda kalsın</h3><p><b>Model fonksiyonu çalıştırmaz.</b> Sadece hangi fonksiyonun hangi argümanlarla çağrılacağını JSON olarak söyler. Çalıştıran, internete çıkan, sonucu geri veren bizim kodumuz. Tool, aslında sıradan bir API çağrısı.</p></div>
+    <div class="card"><h3>Postman'de aynı iki istek</h3><p><code>postman/open_meteo.postman_collection.json</code> → Postman'de <b>Ctrl+O</b> (Import). Önce 1 · Geocoding (koordinatı değişkene yazar), sonra 2 · Forecast. Ekrandaki iki JSON, <code>get_weather()</code>'ın arka planda yaptığının birebir aynısı.</p></div>
+  </div>
+</section>
+
+<!-- ★2 LOKAL -->
+<section class="panel">
+  <h2><span class="tag">★2</span> Lokal model: istek bilgisayardan çıkmaz</h2>
+  <p class="note">Yukarıdaki diyagramın üçüncü yolu. Ollama, açık modelleri bilgisayarda çalıştırır ve OpenAI ile aynı adres biçimini sunar: <code>http://localhost:11434/v1</code>. Anahtar yok, aynı <code>ask()</code> çalışır.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Kurulum</h3>
+      <ol>
+        <li><b>ollama.com</b>'dan Ollama'yı indirip kur.</li>
+        <li>Terminalde: <code>ollama pull qwen3:1.7b</code> (~1,3 GB).</li>
+        <li>Denemek için: <code>ollama run qwen3:1.7b</code></li>
+        <li>Notebook'tan önce Ollama açık olmalı (görev çubuğunda simgesi yoksa: <code>ollama serve</code>).</li>
+      </ol>
+      <p>Qwen3 cevaptan önce <code>&lt;think&gt;…&lt;/think&gt;</code> içinde düşünür; soruya <code>/no_think</code> ekleyince kapanır, hücre kalan etiketi de temizler.</p>
+    </div>
+    <div class="card">
+      <h3>Hangi model?</h3>
+      <div class="tablewrap"><table class="t">
+        <tr><th>Model</th><th>Boyut</th><th>Not</th></tr>
+        <tr class="best"><td><code>qwen3:1.7b</code></td><td class="num">1,3 GB</td><td>En hızlı, notebook'ta bu</td></tr>
+        <tr><td><code>qwen3:4b</code></td><td class="num">2,3 GB</td><td>Daha iyi kalite, daha yavaş</td></tr>
+        <tr><td><code>qwen3-vl:4b</code></td><td class="num">3,1 GB</td><td>Görsel de okuyabilir</td></tr>
+      </table></div>
+      <p><b>Artısı:</b> gizlilik (veri dışarı çıkmaz), maliyet 0, internet gerekmez. <b>Eksisi:</b> kalite ve hız bilgisayara bağlı; büyük modeller güçlü donanım ister.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 KAPANIŞ -->
+<section class="panel">
+  <h2><span class="tag green">6</span> Bugün yazdığımız kod hangi yapı taşı?</h2>
+  <div class="tablewrap">
+    <table class="t">
+      <tr><th>İhtiyaç</th><th>Yapı taşı</th><th>Bugün</th></tr>
+      <tr><td>Modele ne istediğini net anlatmak</td><td>Prompt</td><td><code>system</code> mesajı, RAG talimatı</td></tr>
+      <tr><td>Hafıza</td><td>Mesaj listesi</td><td><code>Chat.history</code> (1.5)</td></tr>
+      <tr><td>Davranışı ayarlamak</td><td>Parametreler</td><td>temperature, top_p, max_tokens, seed, reasoning_effort</td></tr>
+      <tr><td>Programın okuyabileceği çıktı</td><td>Structured output</td><td>Pydantic schema (3.5)</td></tr>
+      <tr><td>Kendi dokümanlarına dayanan cevap</td><td>RAG</td><td>embedding + chunking + retrieval + prompt</td></tr>
+      <tr><td>Doğru modeli seçmek</td><td>Evaluation</td><td>test set + recall@k + LLM-as-judge</td></tr>
+      <tr><td>Canlı veri, işlem yapmak</td><td>Tool calling</td><td><code>get_weather</code> + Open-Meteo</td></tr>
+      <tr><td>Gizlilik, sıfır maliyet</td><td>Lokal model</td><td>Ollama + qwen3</td></tr>
+    </table>
+  </div>
+  <p class="note">Bir sonraki adım: bu parçaları birleştiren <b>agent</b> (model, tool'ları kendi seçip döngüde çalıştırır) ve gerçek bir <b>vector database</b>.</p>
+</section>
+
+<footer>Örnek Akademi ve FAQ metni kurgusaldır. Diyagramlardaki olasılıklar ve 2 boyutlu vektörler öğretim amaçlı temsilî değerlerdir. Model adları ve fiyatlar provada geçerli olanlardır; değişebilir.</footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+/* ---------- 1 · istek akışı ---------- */
+const LANES = {
+  all: `<h3>Üç yol, aynı kod</h3><p>Üçünde de çağrı aynı: <code>client.chat.completions.create(model=…, messages=…)</code>. Değişen sadece client'ın <b>adresi</b> (<code>base_url</code>), <b>anahtarı</b> ve model adı. Turuncu nokta isteği, yeşil nokta cevabı taşıyor.</p><p>OpenRouter'da fazladan bir durak var; Ollama'da yol hiç internete çıkmıyor.</p>`,
+  openai: `<h3 style="color:var(--green)">OpenAI · doğrudan</h3><dl class="kv"><dt>client</dt><dd><code>openai_client</code></dd><dt>adres</dt><dd><code>https://api.openai.com/v1</code> (varsayılan, yazmaya gerek yok)</dd><dt>anahtar</dt><dd><code>OPENAI_API_KEY</code></dd><dt>model</dt><dd><code>gpt-4o-mini</code>, OpenAI'ın kendi sunucusunda</dd><dt>ücret</dt><dd>token başına, OpenAI hesabından</dd><dt>veri</dt><dd>OpenAI'a gider</dd></dl>`,
+  router: `<h3 style="color:var(--purple)">OpenRouter · aracı</h3><dl class="kv"><dt>client</dt><dd><code>router_client</code></dd><dt>adres</dt><dd><code>https://openrouter.ai/api/v1</code></dd><dt>anahtar</dt><dd><code>OPENROUTER_API_KEY</code></dd><dt>model</dt><dd><code>sağlayıcı/model</code> biçiminde; bugün <code>nvidia/nemotron-3.5-lightning:free</code></dd><dt>nasıl</dt><dd>OpenRouter isteği modeli sunan sağlayıcıya (NVIDIA, OpenAI, Google…) iletir, cevabı geri getirir. Tek anahtarla yüzlerce model.</dd><dt>bedeli</dt><dd>fazladan bir durak → biraz gecikme; <code>:free</code> modeller ücretsiz ama değişebilir</dd></dl>`,
+  local: `<h3 style="color:var(--blue)">Ollama · lokal (★2)</h3><dl class="kv"><dt>client</dt><dd><code>local_client</code></dd><dt>adres</dt><dd><code>http://localhost:11434/v1</code>, yani kendi bilgisayarın</dd><dt>anahtar</dt><dd>yok</dd><dt>model</dt><dd><code>qwen3:1.7b</code>, diskte duruyor</dd><dt>ücret</dt><dd>0 $</dd><dt>veri</dt><dd>bilgisayardan çıkmaz; kalite ve hız donanıma bağlı</dd></dl>`,
+};
+function setLane(l) {
+  document.querySelectorAll('.lanebtns button').forEach(b => b.classList.toggle('on', b.dataset.lane === l));
+  const svg = $('flow');
+  svg.classList.toggle('focus', l !== 'all');
+  svg.querySelectorAll('.lane').forEach(g => g.classList.toggle('on', g.dataset.lane === l));
+  $('laneinfo').innerHTML = LANES[l];
+}
+document.querySelectorAll('.lanebtns button').forEach(b => b.onclick = () => setLane(b.dataset.lane));
+setLane('all');
+
+/* ---------- LangChain katmanı ---------- */
+const LC = [
+  ["openai:gpt-4o-mini", "langchain-openai", "OpenAI", "#2E9E6A"],
+  ["anthropic:claude-…", "langchain-anthropic", "Anthropic", "#C8703A"],
+  ["google_genai:gemini-…", "langchain-google-genai", "Google", "#3D6FD9"],
+  ["ollama:qwen3:1.7b", "langchain-ollama", "Ollama (lokal)", "#9B6BD6"],
+];
+const LCX = [100, 290, 480, 670];
+function drawLC(sel) {
+  const [model] = LC[sel];
+  let h = `<rect x="130" y="16" width="500" height="62" rx="12" fill="#13203A"/>` +
+    `<text x="380" y="40" text-anchor="middle" font-size="13" style="fill:#AFC0E0">Bizim kod · değişen tek satır</text>` +
+    `<text x="380" y="64" text-anchor="middle" font-size="15" class="mono" style="fill:#F7A766">model = init_chat_model("${model}")</text>` +
+    `<rect x="40" y="110" width="680" height="62" rx="12" fill="#E4F3F5" stroke="#1C8C9E" stroke-width="2"/>` +
+    `<text x="380" y="135" text-anchor="middle" font-size="16" font-weight="700">LangChain · tek arayüz</text>` +
+    `<text x="380" y="157" text-anchor="middle" font-size="13" class="mono" style="fill:#1C8C9E">invoke · stream · with_structured_output · bind_tools</text>` +
+    `<line x1="380" y1="78" x2="380" y2="110" stroke="#13203A" stroke-width="2.5"/>`;
+  LC.forEach(([m, pkg, prov, c], i) => {
+    const x = LCX[i], on = i === sel, op = on ? 1 : .25;
+    h += `<g opacity="${op}">` +
+      `<path id="lcp${i}" d="M380,172 L${x},210 L${x},262 L${x},300" fill="none" stroke="${c}" stroke-width="${on ? 3 : 1.5}"/>` +
+      `<rect x="${x - 86}" y="210" width="172" height="44" rx="10" fill="#fff" stroke="${c}" stroke-width="2"/>` +
+      `<text x="${x}" y="237" text-anchor="middle" font-size="12.5" class="mono">${pkg}</text>` +
+      `<rect x="${x - 86}" y="290" width="172" height="50" rx="10" fill="${c}"/>` +
+      `<text x="${x}" y="320" text-anchor="middle" font-size="15" font-weight="700" style="fill:#fff">${prov}</text></g>`;
+    if (on) h += `<circle r="6" fill="#E8792A"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#lcp${i}"/></animateMotion></circle>`;
+  });
+  h += `<text x="380" y="370" text-anchor="middle" font-size="12.5" style="fill:#55607A">her provider için bir entegrasyon paketi; altında provider'ın kendi SDK'sı çalışır</text>`;
+  $('lc').innerHTML = h;
+  document.querySelectorAll('.lcbtns button').forEach(b => b.classList.toggle('on', +b.dataset.lc === sel));
+}
+document.querySelectorAll('.lcbtns button').forEach(b => b.onclick = () => drawLC(+b.dataset.lc));
+drawLC(0);
+
+/* ---------- 1.9 · stream ---------- */
+const STREAM = ["Yapay", " zekâ", ",", " bilgisayar", "ların", " insan", " gibi", " öğren", "me", "sini", " ve", " karar", " ver", "me", "sini", " sağlayan", " bir", " teknoloji", " alanı", "dır", ".", " Model", " cevabı", " tek", " seferde", " değil", ",", " token", " token", " üret", "ir", "."];
+const SCOL = ["#7EA6F2", "#6FD39E", "#F2C14E", "#C39BEF", "#5FD0DE"];
+let streamTimer = null;
+$('streamgo').onclick = () => {
+  clearInterval(streamTimer); const box = $('stream'); box.innerHTML = ''; let i = 0;
+  streamTimer = setInterval(() => {
+    if (i >= STREAM.length) { clearInterval(streamTimer); box.insertAdjacentHTML('beforeend', `<div style="font-size:13px;color:#8FA0C2;margin-top:6px">${STREAM.length} chunk geldi</div>`); return; }
+    box.insertAdjacentHTML('beforeend', `<span style="color:${SCOL[i % SCOL.length]}">${esc(STREAM[i])}</span>`); i++;
+  }, 160);
+};
+
+/* ---------- 2 · token simülatörü ---------- */
+const TOK = [["başkenti",3.0],["en",1.6],["kalbi",1.3],["ikinci",1.1],["merkezi",0.9],["simgesi",0.5],["incisi",0.2],["yüzölçümü",-0.5]];
+const tIn = $('tIn'), pIn = $('pIn');
+let curProbs = [];
+function dist() {
+  const T = +tIn.value, P = +pIn.value;
+  let p;
+  if (T < 0.01) { p = TOK.map((_, i) => i === 0 ? 1 : 0); }
+  else { const e = TOK.map(([, l]) => Math.exp(l / T)); const s = e.reduce((a, b) => a + b, 0); p = e.map(x => x / s); }
+  const order = p.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
+  const keep = new Set(); let cum = 0;
+  for (const [v, i] of order) { keep.add(i); cum += v; if (cum >= P - 1e-9) break; }
+  const ks = [...keep].reduce((a, i) => a + p[i], 0);
+  return p.map((v, i) => ({ tok: TOK[i][0], p: v, kept: keep.has(i), q: keep.has(i) ? v / ks : 0 }));
+}
+function drawBars() {
+  $('tVal').textContent = (+tIn.value).toFixed(2);
+  $('pVal').textContent = (+pIn.value).toFixed(2);
+  curProbs = dist();
+  $('bars').innerHTML = curProbs.map(d =>
+    `<div class="bar ${d.kept ? '' : 'out'}"><span class="tk">${d.tok}</span><span class="tr"><span class="fill" style="display:block;width:${(d.kept ? d.q : d.p) * 100}%"></span></span><span class="pc">${((d.kept ? d.q : d.p) * 100).toFixed(1)}%</span></div>`).join('');
+}
+function pick() { let r = Math.random(), c = 0; for (const d of curProbs) { c += d.q; if (r <= c) return d.tok; } return curProbs[0].tok; }
+$('sample').onclick = () => {
+  const out = Array.from({ length: 10 }, pick);
+  $('samples').innerHTML = out.map(t => `<span>${t}</span>`).join('');
+  $('blank').textContent = out[out.length - 1];
+};
+$('reset').onclick = () => { tIn.value = 0.7; pIn.value = 1; $('samples').innerHTML = ''; $('blank').textContent = '___'; drawBars(); };
+tIn.oninput = pIn.oninput = drawBars; drawBars();
+
+/* ---------- context bütçesi ---------- */
+function budget() {
+  const W = +$('win').value, turn = +$('turn').value, k = +$('k').value, cs = +$('cs').value, mt = +$('mt').value;
+  $('turnV').textContent = turn; $('kV').textContent = k; $('csV').textContent = cs; $('mtV').textContent = mt;
+  const parts = [[300, '#13203A'], [turn * 150, '#3D6FD9'], [k * cs, '#2E9E6A'], [50, '#9B6BD6'], [mt, '#E8792A']];
+  const total = parts.reduce((a, [v]) => a + v, 0);
+  const scale = Math.max(W, total);
+  $('budget').innerHTML = parts.map(([v, c]) => `<div style="width:${v / scale * 100}%;background:${c}"></div>`).join('') +
+    (total > W ? `<div style="position:absolute;left:${W / scale * 100}%;top:-4px;bottom:-4px;width:3px;background:#C8303A"></div>` : '');
+  const fmt = n => n.toLocaleString('tr-TR');
+  const st = $('bstat');
+  if (total <= W) { st.className = 'status ok'; st.textContent = `Toplam ${fmt(total)} / ${fmt(W)} token · sığıyor (%${Math.round(total / W * 100)} dolu)`; }
+  else { st.className = 'status bad'; st.textContent = `Toplam ${fmt(total)} / ${fmt(W)} token · SIĞMIYOR: istek hata verir ya da eski mesajlar kırpılmalı (kırmızı çizgi = pencere sınırı)`; }
+}
+['win', 'turn', 'k', 'cs', 'mt'].forEach(id => $(id).oninput = budget); budget();
+
+/* ---------- 4 · embedding haritası ---------- */
+const PTS = [
+  ["köpeğim için mama", 94, "#2E9E6A", 1], ["kedi maması", 80, "#2E9E6A", .78], ["veteriner randevusu", 64, "#2E9E6A", .95],
+  ["kredi kartı ödemesi", 36, "#3D6FD9", 1], ["fatura iadesi", 27, "#3D6FD9", .72], ["Param iki kere çekildi", 17, "#3D6FD9", 1],
+  ["Çift çekilen ödemeler iade edilir", 9, "#3D6FD9", .72], ["Sertifika ne zaman gelir?", 146, "#E8792A", .95], ["Sertifikalar 10 gün içinde gönderilir", 128, "#E8792A", 1],
+  ["Hafta sonu dersi var mı?", 165, "#9B6BD6", .9]
+];
+const R = 210, CX = 400, CY = 370;
+let sel = 5;
+function vec(a) { const r = a * Math.PI / 180; return [Math.cos(r), Math.sin(r)]; }
+function drawEmb() {
+  const svg = $('emb'), q = vec(PTS[sel][1]);
+  let h = `<line x1="20" y1="${CY}" x2="780" y2="${CY}" stroke="#DDD7CA"/><line x1="${CX}" y1="${CY}" x2="${CX}" y2="20" stroke="#DDD7CA"/>`;
+  PTS.forEach(([name, a, c, L], i) => {
+    const [x, y] = vec(a); const len = R * L;
+    const px = CX + x * len, py = CY - y * len; const on = i === sel;
+    h += `<line x1="${CX}" y1="${CY}" x2="${px}" y2="${py}" stroke="${c}" stroke-width="${on ? 4 : 1.6}" opacity="${on ? 1 : .55}"/>`;
+    h += `<circle cx="${px}" cy="${py}" r="${on ? 8 : 6}" fill="${c}" data-i="${i}"/>`;
+    const anchor = x > 0.25 ? 'start' : x < -0.25 ? 'end' : 'middle';
+    const dx = anchor === 'start' ? 10 : anchor === 'end' ? -10 : 0, dy = anchor === 'middle' ? -12 : 4;
+    h += `<text x="${px + dx}" y="${py + dy}" text-anchor="${anchor}" data-i="${i}" font-weight="${on ? 700 : 400}">${name}</text>`;
+  });
+  svg.innerHTML = h;
+  svg.querySelectorAll('[data-i]').forEach(el => el.onclick = () => { sel = +el.dataset.i; drawEmb(); });
+  $('qname').textContent = PTS[sel][0];
+  const sims = PTS.map(([n, a], i) => { const v = vec(a); return [n, q[0] * v[0] + q[1] * v[1], i]; }).filter(s => s[2] !== sel).sort((a, b) => b[1] - a[1]);
+  $('sims').innerHTML = sims.map(([n, s]) => `<div class="bar"><span class="tk">${n}</span><span class="tr"><span class="fill" style="display:block;width:${Math.max(0, s) * 100}%;background:${s > .8 ? '#2E9E6A' : s > .3 ? '#E8792A' : '#CFC8BA'}"></span></span><span class="pc">${s.toFixed(2)}</span></div>`).join('');
+}
+drawEmb();
+
+/* ---------- 4.4 · chunk görselleştirici (notebook'taki fonksiyonların aynısı) ---------- */
+const FAQ = "# Kayıt\nPrograma kayıt web sitesindeki başvuru formuyla yapılır. Başvurular her dönem başlamadan iki hafta önce kapanır. Kayıt onaylandıktan sonra giriş bilgileri 24 saat içinde e-posta ile gönderilir. E-posta gelmezse spam klasörünü kontrol edin.\n\n# Ödeme\nÖdeme kredi kartı ile tek seferde ya da üç taksitle yapılabilir. Havale ile ödemede açıklama kısmına başvuru numaranızı yazmanız gerekir. Hatalı ya da çift çekilen ödemeler 7 iş günü içinde kartınıza iade edilir.\n\n# Burs ve indirim\nErken kayıt yapanlara yüzde 15 indirim uygulanır. Öğrenciler ve işsizler için sınırlı sayıda yüzde 50 burs vardır. Burs başvuruları kayıt döneminin ilk haftasında alınır ve sonuçlar 5 iş günü içinde açıklanır. İndirimler birleştirilemez.\n\n# Kurumsal katılım\nŞirketler çalışanları adına toplu kayıt yapabilir. Kurumsal katılımlarda fatura şirket adına kesilir ve ödeme 30 gün vadeyle yapılabilir. Beş ve üzeri katılımcı için ek indirim teklifi verilir.\n\n# İade\nProgramın ilk haftası içinde ayrılırsanız ücretin tamamı iade edilir. İlk haftadan sonra iade yapılmaz ancak kaydınızı bir sonraki döneme erteleyebilirsiniz. İade talepleri destek ekibine e-posta ile iletilir ve 10 iş günü içinde sonuçlanır.\n\n# Erteleme\nSağlık ya da iş nedeniyle programa devam edemeyenler kaydını bir kez, en fazla bir dönem erteleyebilir. Erteleme talebi programın altıncı haftasına kadar yapılmalıdır. Ertelenen kayıtta ödenen ücret aynen geçerli olur.\n\n# Program\nProgram 12 hafta sürer. Dersler hafta içi akşamları 19:00–22:00 arasında canlı yapılır. Hafta sonu grubu yalnızca bahar döneminde açılır.\n\n# Ders kayıtları\nKaçırılan derslerin kaydı 48 saat içinde platforma yüklenir. Kayıtlar program bitiminden sonra 6 ay boyunca izlenebilir. Ders kayıtlarının indirilmesi ve paylaşılması yasaktır.\n\n# Devam zorunluluğu\nCanlı derslerin en az yüzde 80'ine katılmak zorunludur. Kaydı izlenen dersler devamdan sayılmaz. Devamsızlık sınırını aşan katılımcılar sertifika alamaz ama programa devam edebilir.\n\n# Sertifika\nSertifika almak için devam şartını sağlamak ve bitirme projesini teslim etmek gerekir. Sertifikalar program bitiminden sonraki 10 gün içinde dijital olarak gönderilir. Basılı sertifika isteyenler kargo ücretini öder.\n\n# Bitirme projesi\nBitirme projesi bireysel ya da en fazla üç kişilik ekiplerle yapılır. Proje konusu dokuzuncu haftada onaylatılmalıdır. Projeler son hafta jüri önünde 15 dakikalık bir sunumla değerlendirilir.\n\n# Atölyeler\nHer hafta teorik dersin ardından bir uygulama atölyesi yapılır. Atölyelerde katılımcılar gerçek veri setleriyle çalışır. Atölye kayıtları da platforma yüklenir.\n\n# Mentorluk\nHer katılımcıya program boyunca bir mentor atanır. Mentor görüşmeleri iki haftada bir 30 dakika sürer. Mentor değişikliği talebi destek ekibine iletilebilir.\n\n# Kariyer desteği\nProgram sonunda CV ve LinkedIn profili için birebir geri bildirim verilir. Başarılı katılımcılar iş ortaklarımızla görüşme fırsatı bulabilir. İş garantisi verilmez.\n\n# Teknik gereksinimler\nDerslere katılmak için en az 8 GB RAM'e sahip bir bilgisayar ve kararlı bir internet bağlantısı gerekir. Kodlama ortamı olarak tarayıcı tabanlı bir platform kullanılır, kurulum gerekmez.\n\n# Destek\nDestek ekibine hafta içi 09:00–18:00 arasında e-posta ve canlı sohbet üzerinden ulaşılabilir. Talepler en geç bir iş günü içinde yanıtlanır.";
+const TESTQ = [["Giriş bilgilerim hâlâ gelmedi", "24 saat"], ["Kartımdan iki kez para çekildi", "7 iş günü"], ["İkinci haftada bırakırsam paramı geri alabilir miyim?", "İlk haftadan sonra iade yapılmaz"], ["Hafta sonu dersi var mı?", "bahar döneminde"], ["Sertifika için derslerin ne kadarına girmem lazım?", "yüzde 80"], ["Mentorumla ne sıklıkla görüşeceğim?", "iki haftada bir"], ["Kaçırdığım dersi sonradan izleyebilir miyim?", "48 saat"], ["Öğrenciyim, indirim alabilir miyim?", "yüzde 50 burs"], ["Şirketim benim yerime ödeyebilir mi?", "fatura şirket adına"], ["Programa ara verip sonra devam edebilir miyim?", "bir dönem erteleyebilir"], ["Bilgisayarımın özellikleri yeterli mi?", "8 GB RAM"], ["Proje sunumu kaç dakika sürüyor?", "15 dakikalık"]];
+
+$('tq').innerHTML = TESTQ.map(([q, e], i) => `<option value="${i}">${q} → "${e}"</option>`).join('');
+let mode = 'word';
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x === b)); chunk(); });
+const CCOL = ['#E8792A', '#3D6FD9', '#2E9E6A', '#9B6BD6', '#C8303A', '#1C8C9E'];
+function chunkByWords(text, size, overlap) {
+  const words = text.trim().split(/\s+/), step = Math.max(1, size - overlap), out = [];
+  for (let i = 0; i < words.length; i += step) { const w = words.slice(i, i + size); if (w.length) out.push({ words: w, ov: i === 0 ? 0 : Math.min(overlap, w.length) }); }
+  return out;
+}
+function chunkByHeadings(text) {
+  return text.split('# ').map(b => b.trim()).filter(Boolean).map(b => b.replace('\n', ': ').replace(/\n+/g, ' ')).map(t => ({ words: t.split(/\s+/), ov: 0 }));
+}
+function mark(html, exp) { const e = esc(exp); return html.includes(e) ? html.replace(e, `<mark>${e}</mark>`) : html; }
+function chunk() {
+  const sz = +$('sz').value; let ov = +$('ov').value; if (ov >= sz) ov = sz - 1;
+  $('szV').textContent = sz; $('ovV').textContent = ov;
+  $('sz').disabled = $('ov').disabled = mode === 'head';
+  const parts = mode === 'head' ? chunkByHeadings(FAQ) : chunkByWords(FAQ, sz, ov);
+  const [, exp] = TESTQ[+$('tq').value];
+  const texts = parts.map(p => p.words.join(' '));
+  const hits = texts.map(t => t.includes(exp));
+  const avg = Math.round(parts.reduce((a, p) => a + p.words.length, 0) / parts.length);
+  $('kpi').innerHTML = `<div>chunk sayısı<b>${parts.length}</b></div><div>ort. kelime<b>${avg}</b></div><div>cevabı içeren chunk<b>${hits.filter(Boolean).length}</b></div>`;
+  $('chunks').innerHTML = parts.map((p, i) => {
+    const ovTxt = esc(p.words.slice(0, p.ov).join(' ')), rest = esc(p.words.slice(p.ov).join(' '));
+    let body = (ovTxt ? `<span class="ov">${ovTxt}</span> ` : '') + rest;
+    if (hits[i]) { const m1 = mark(rest, exp), m0 = mark(ovTxt, exp); body = (ovTxt ? `<span class="ov">${m0}</span> ` : '') + m1; }
+    return `<div class="chunk ${hits[i] ? 'hit' : ''}" style="--c:${CCOL[i % CCOL.length]}"><span class="h">[${i}] · ${p.words.length} kelime</span>${body}</div>`;
+  }).join('') + (hits.some(Boolean) ? '' : `<div class="status bad">Beklenen bilgi ("${esc(exp)}") hiçbir chunk'ta bütün olarak yok: chunk sınırı cevabı ikiye bölmüş. overlap'i artır ya da chunk_by_headings dene.</div>`);
+}
+['sz', 'ov', 'tq'].forEach(id => $(id).oninput = chunk); chunk();
+
+/* ---------- ★1 · tool calling adım adım ---------- */
+const COLS = [["Kullanıcı", 80, "#55607A"], ["Notebook (bizim kod)", 270, "#13203A"], ["Model (OpenAI)", 470, "#2E9E6A"], ["Open-Meteo", 670, "#3D6FD9"]];
+const STEPS = [
+  [0, 1, "Yarın İstanbul'da şemsiye almalı mıyım?", "Kullanıcı soruyu soruyor. Bizim kod soruyu alıyor."],
+  [1, 2, "soru + TOOLS (get_weather tanımı)", "Kod soruyu, kullanılabilecek tool'ların tanımıyla (adı, açıklaması, parametre schema'sı) birlikte modele gönderiyor."],
+  [2, 1, "tool_call: get_weather(city=İstanbul, day=tomorrow)", "Model cevap yazmıyor; hangi fonksiyonun hangi argümanlarla çağrılmasını istediğini JSON olarak söylüyor. <b>Notebook çıktısı: 1 · Model diyor ki</b>"],
+  [1, 3, "geocoding: İstanbul → koordinat?", "Fonksiyonu model değil, bizim kodumuz çalıştırıyor. İlk istek: şehir adından enlem/boylam."],
+  [3, 1, "enlem 41.0 · boylam 28.9", "Open-Meteo koordinatı döndürüyor."],
+  [1, 3, "forecast: bu koordinat, 2 gün", "İkinci istek: o koordinat için bugün ve yarının tahmini."],
+  [3, 1, "min 7° · max 12° · yağış %80", "Gerçek veri geliyor. <b>Notebook çıktısı: 2 · Uygulama çalıştırdı</b> (değerler örnek)."],
+  [1, 2, "role: tool → sonuç JSON", "Kod sonucu <code>role: \"tool\"</code> mesajı olarak, önceki mesajlarla birlikte modele geri gönderiyor."],
+  [2, 0, "Evet, şemsiye al: yağış olasılığı %80.", "Model gerçek veriye dayanarak cevabı yazıyor, kod kullanıcıya gösteriyor. <b>Notebook çıktısı: 3 · Model cevaplıyor</b>"],
+];
+function drawTool() {
+  let h = `<defs><marker id="tA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#13203A"/></marker></defs>`;
+  COLS.forEach(([n, x, c]) => {
+    h += `<rect x="${x - 82}" y="14" width="164" height="42" rx="10" fill="${c}"/><text x="${x}" y="40" text-anchor="middle" font-size="14" font-weight="700" style="fill:#fff">${n}</text>`;
+    h += `<line x1="${x}" y1="56" x2="${x}" y2="548" stroke="${c}" stroke-dasharray="5 5" opacity=".5"/>`;
+  });
+  STEPS.forEach(([a, b, label], i) => {
+    const y = 104 + i * 49, x1 = COLS[a][1], x2 = COLS[b][1], dir = x2 > x1 ? 1 : -1;
+    const mid = (x1 + x2) / 2;
+    h += `<g class="st" data-s="${i}"><circle cx="${x1}" cy="${y}" r="4" fill="#13203A"/>` +
+         `<line x1="${x1}" y1="${y}" x2="${x2 - dir * 6}" y2="${y}" stroke="#13203A" stroke-width="2.2" marker-end="url(#tA)"/>` +
+         `<circle cx="${mid}" cy="${y}" r="11" fill="#E8792A"/><text x="${mid}" y="${y + 4.5}" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:#1E1206">${i + 1}</text>` +
+         `<text x="${mid}" y="${y - 15}" text-anchor="middle" font-size="13" style="fill:#13203A">${esc(label)}</text></g>`;
+  });
+  $('tool').innerHTML = h;
+}
+let tstep = 0;
+function showStep() {
+  const svg = $('tool');
+  svg.classList.toggle('stepping', tstep < STEPS.length);
+  svg.querySelectorAll('.st').forEach(g => { const s = +g.dataset.s; g.classList.toggle('on', s === tstep); g.classList.toggle('done', s < tstep); });
+  if (tstep < STEPS.length) { $('tinfo').innerHTML = `<b>Adım ${tstep + 1}.</b> ${STEPS[tstep][3]}`; $('tcount').textContent = `${tstep + 1} / ${STEPS.length}`; }
+  else { $('tinfo').innerHTML = `<b>Bütün akış.</b> Model iki kez çağrıldı (adım 2 ve 8); arada internete çıkan her şeyi bizim kod yaptı.`; $('tcount').textContent = ''; }
+}
+$('tnext').onclick = () => { tstep = Math.min(STEPS.length, tstep + 1); showStep(); };
+$('tprev').onclick = () => { tstep = Math.max(0, tstep - 1); showStep(); };
+$('tall').onclick = () => { tstep = STEPS.length; showStep(); };
+drawTool(); showStep();
+</script>
+</body>
+</html>

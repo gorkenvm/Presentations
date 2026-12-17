@@ -1,0 +1,113 @@
+{
+  "info": {
+    "name": "Open-Meteo · LLM Temel Kavramlar ★1",
+    "description": "get_weather() fonksiyonunun yaptığı iki istek. Önce 1'i, sonra 2'yi gönder: 1'in Tests/Post-response script'i koordinatı değişkene yazar.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "city",
+      "value": "İstanbul"
+    },
+    {
+      "key": "latitude",
+      "value": ""
+    },
+    {
+      "key": "longitude",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1 · Geocoding: şehir → koordinat",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const place = pm.response.json().results[0];",
+              "pm.collectionVariables.set('latitude', place.latitude);",
+              "pm.collectionVariables.set('longitude', place.longitude);",
+              "console.log(place.name, place.latitude, place.longitude);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://geocoding-api.open-meteo.com/v1/search?name={{city}}&count=1&language=tr",
+          "protocol": "https",
+          "host": [
+            "geocoding-api",
+            "open-meteo",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "name",
+              "value": "{{city}}"
+            },
+            {
+              "key": "count",
+              "value": "1"
+            },
+            {
+              "key": "language",
+              "value": "tr"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2 · Forecast: koordinat → bugün ve yarın",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.open-meteo.com/v1/forecast?latitude={{latitude}}&longitude={{longitude}}&timezone=auto&forecast_days=2&daily=temperature_2m_min,temperature_2m_max,precipitation_probability_max",
+          "protocol": "https",
+          "host": [
+            "api",
+            "open-meteo",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "forecast"
+          ],
+          "query": [
+            {
+              "key": "latitude",
+              "value": "{{latitude}}"
+            },
+            {
+              "key": "longitude",
+              "value": "{{longitude}}"
+            },
+            {
+              "key": "timezone",
+              "value": "auto"
+            },
+            {
+              "key": "forecast_days",
+              "value": "2"
+            },
+            {
+              "key": "daily",
+              "value": "temperature_2m_min,temperature_2m_max,precipitation_probability_max"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
